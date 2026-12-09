@@ -1,6 +1,8 @@
-# GetBible SWORD module inventory
+# Private CrossWire SWORD backup
 
-This inventory records the original archives needed to build GetBible and the software needed to read them. The first audit was completed on 9 December 2026. The monthly publisher and the changes to use VDM in downstream builds are proposed in the guides below.
+The monthly backup discovers module repositories and SWORD software on CrossWire's release server, preserves their original files in the private VDM `crosswire` organization, and retains prior versions. The initial GetBible audit below describes the 174 dependencies in use on 9 December 2026. The backup discovers its own scope on every run.
+
+[Backup setup, versioning and recovery](docs/monthly-mirror.md) · [Backup workflow](.github/workflows/backup.yml)
 
 | Inventory | What was checked |
 | --- | --- |
@@ -39,10 +41,8 @@ python3 scripts/verify.py --directory ./restored-archives
 python3 scripts/catalog.py --output /tmp/crosswire-catalog.json
 ```
 
-## Backup and recovery proposal
+## Continuity references
 
-- [Monthly generic-package mirror](docs/monthly-mirror.md) explains how to record changes, publish immutable revisions and decide which packages may be public.
-- [Switching GetBible to VDM](docs/using-the-mirror.md) identifies the acquisition paths, how to remove live CrossWire calls from scheduled builds, and how to validate the cutover.
-- [Recovering the engine, builders and data](docs/continuity.md) distinguishes the software already available on VDM from the archives and offline tests still needed.
+The [software recovery guide](docs/continuity.md) records the tested engine and tools. The [consumer compatibility study](docs/using-the-mirror.md) describes a possible future change if GetBible ever needs to restore from the backup. The automated job only writes packages to the private VDM owner.
 
 The repository's Apache license covers this project's original code and documentation. Module packages, engine source and release binaries retain their respective terms.

@@ -1,6 +1,6 @@
 # Using VDM for GetBible builds
 
-Make VDM the normal source for GetBible builds. Only the scheduled mirror needs to contact CrossWire. Each builder should select one complete immutable snapshot at startup. A snapshot maps each exact SWORD ID to its upstream version, archive format, authenticated digest, size and numbered VDM download URL. The same snapshot also identifies a hashed SWORD catalog for discovery. Keep the last complete snapshot usable when a sync fails. Use a verified local archive when its recorded SHA-256 matches. Access to restricted inputs depends on the permissions obtained for that material.
+This investigation describes a future disaster-recovery option. The current private backup runs independently of the GetBible builders. If an outage requires a cutover, VDM can become the source for those builds. Only the scheduled mirror needs to contact CrossWire. Each builder should select one complete immutable snapshot at startup. A snapshot maps each exact SWORD ID to its upstream version, archive format, authenticated digest, size and numbered VDM download URL. The same snapshot also identifies a hashed SWORD catalog for discovery. Keep the last complete snapshot usable when a sync fails. Use a verified local archive when its recorded SHA-256 matches. Access to restricted inputs depends on the permissions obtained for that material.
 
 ## Changes by project
 
