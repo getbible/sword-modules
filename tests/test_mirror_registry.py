@@ -34,6 +34,16 @@ class PackageFixture(BaseHTTPRequestHandler):
         parts = [unquote(part) for part in url.path.strip("/").split("/")]
         credential = self.headers.get("Authorization")
         server = self.server
+        if parts == ["api", "v1", "users", "crosswire"] and server.user_profile:
+            if credential != server.basic:
+                return self.reply(403)
+            return self.reply(200, server.user_profile)
+        if parts in (["api", "v1", "user", "orgs"], ["api", "v1", "users", "writer", "orgs"]):
+            if credential != "token password" or not server.membership:
+                return self.reply(403)
+            page = int(parse_qs(url.query)["page"][0])
+            matches = [{"name": "other", "visibility": "public"}, {"username": "crosswire", "visibility": "private"}]
+            return self.reply(200, matches[page-1:page])
         if parts == ["api", "v1", "orgs", "crosswire"]:
             if credential != "token password":
                 return self.reply(404)
@@ -52,6 +62,9 @@ class PackageFixture(BaseHTTPRequestHandler):
                 page = int(params["page"][0])
                 rows = [{"id": ident, "name": k[0], "version": k[1], "type": "generic"}
                         for k, ident in server.versions.items() if k[0] == STATE_PACKAGE]
+                if server.list_owner:
+                    for row in rows:
+                        row["owner"] = server.list_owner
                 return self.reply(200, rows[page-1:page])  # Intentionally clamped to one per page.
             if len(parts) == 7:
                 key = tuple(parts[5:])
@@ -131,6 +144,8 @@ class PrivateRegistryTests(unittest.TestCase):
         self.server.visibility = "private"
         self.server.org_scope = True
         self.server.package_visibility = True
+        self.server.user_profile = self.server.list_owner = None
+        self.server.membership = False
         self.server.owner_login = "crosswire"
         self.server.metadata_denied = False
         self.server.redirect_anon = False
@@ -179,11 +194,34 @@ class PrivateRegistryTests(unittest.TestCase):
                 self.server.owner_login = login
                 self.server.visibility = visibility
                 self.server.package_visibility = exposed
-                with self.assertRaisesRegex(RegistryError, "read:organization"):
+                with self.assertRaisesRegex(RegistryError, "visibility"):
                     self.client.check_private()
                 self.assertEqual(set(self.server.versions), {(STATE_PACKAGE, "privacy-probe")})
                 with self.assertRaisesRegex(RegistryError, "access check first"):
                     self.client.save_state({}, "unverified")
+
+    def test_fallbacks_read_authoritative_authenticated_visibility(self):
+        self.server.org_scope = self.server.package_visibility = False
+        self.server.user_profile = {"login": "crosswire", "type": "Organization", "visibility": "private"}
+        self.client.check_private()  # Fixture requires Basic for this REST route.
+        self.server.user_profile = None
+        self.server.list_owner = {"login": "crosswire", "visibility": "private"}
+        self.client.check_private()
+        self.server.list_owner = None
+        self.server.membership = True
+        self.client.check_private()  # The target is on the second organization page.
+
+    def test_report_conflicting_visibility_even_after_verified_direct_org(self):
+        self.server.list_owner = {"login": "crosswire", "visibility": "limited"}
+        with self.assertRaisesRegex(RegistryError, r"owner packages:owner=crosswire,visibility=limited"):
+            self.client.check_private()
+
+    def test_error_lists_safe_diagnostics(self):
+        self.server.org_scope = self.server.package_visibility = False
+        with self.assertRaisesRegex(RegistryError, r"orgs\(token\):HTTP 403") as error:
+            self.client.check_private()
+        self.assertIn("probe package:owner=crosswire,visibility=unknown", str(error.exception))
+        self.assertNotIn("password", str(error.exception))
 
     def test_private_preflight_refuses_public_owner_before_writing(self):
         self.server.visibility = "public"

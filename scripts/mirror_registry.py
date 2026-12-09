@@ -48,6 +48,7 @@ class Registry:
         if not user or not token or ":" in user or re.search(r"[\r\n]", user + token):
             raise ValueError("missing or invalid registry credentials")
         self._origin = base.rstrip("/")
+        self._user = user
         self._rest_auth = "token " + token
         self._file_auth = "Basic " + base64.b64encode(f"{user}:{token}".encode()).decode("ascii")
         self._opener = build_opener(_NoRedirect())
@@ -56,7 +57,8 @@ class Registry:
     def _request(self, method, route, authenticated=True, source=None):
         headers = {"User-Agent": "GetBible-SWORD-Backup/1", "Accept-Encoding": "identity"}
         if authenticated:
-            headers["Authorization"] = self._rest_auth if route.startswith("/api/v1/") else self._file_auth
+            rest = route.startswith("/api/v1/") and authenticated != "basic"
+            headers["Authorization"] = self._rest_auth if rest else self._file_auth
         if source is not None:
             headers["Content-Length"] = str(source.stat().st_size)
             headers["Content-Type"] = "application/octet-stream"
@@ -112,25 +114,63 @@ class Registry:
         self._require_private()
         return self._file_info(package, version, filename)
 
+    def _privacy_record(self, label, route, diagnostics):
+        """Some VDM deployments allow a different authentication scheme per REST route."""
+        for auth in (True, "basic"):
+            status, body = self._get(route, authenticated=auth)
+            scheme = "token" if auth is True else "basic"
+            diagnostics.append(f"{label}({scheme}):HTTP {status}")
+            if status == 200:
+                try:
+                    return json.loads(body)
+                except (ValueError, UnicodeDecodeError):
+                    diagnostics.append(f"{label}:invalid JSON")
+            if status not in (200, 401, 403, 404):
+                break
+        return None
+
+    @staticmethod
+    def _owner_visibility(record, label, diagnostics):
+        if not isinstance(record, dict):
+            return False
+        login = record.get("login") or record.get("username") or record.get("name")
+        if not isinstance(login, str) or login.lower() != OWNER:
+            diagnostics.append(f"{label}:owner={'other' if login else 'missing'}")
+            return False
+        visibility = record.get("visibility")
+        value = visibility if visibility in ("public", "limited", "private") else "unknown"
+        diagnostics.append(f"{label}:owner={OWNER},visibility={value}")
+        if value in ("public", "limited"):
+            raise RegistryError("the crosswire organization's visibility must be private; " + "; ".join(diagnostics))
+        if record.get("type") and str(record["type"]).lower() != "organization":
+            diagnostics.append(f"{label}:owner type differs from Organization")
+            return False
+        return value == "private"
+
+    def _membership_privacy(self, route, label, diagnostics):
+        page = 1
+        while True:
+            rows = self._privacy_record(label, f"{route}?page={page}&limit=50", diagnostics)
+            if not isinstance(rows, list) or not rows:
+                return False
+            for row in rows:
+                if isinstance(row, dict) and any(str(row.get(k, "")).lower() == OWNER for k in ("name", "username")):
+                    return self._owner_visibility(row, label, diagnostics)
+            page += 1
+
     def check_private(self):
-        """Prove the target's access controls with harmless bytes before publishing inputs."""
+        """Require authoritative private owner visibility and an auth-only probe download."""
         self._private = False
-        org = f"/api/v1/orgs/{OWNER}"
-        status, data = self._get(org)
-        if status == 200:
-            organization = json.loads(data)
-            name = organization.get("username") or organization.get("name")
-            if str(name).lower() != OWNER or organization.get("visibility") != "private":
-                raise RegistryError("the crosswire organization's visibility must be private")
-        elif status in (401, 403, 404):
-            # Package-scoped tokens may lack read:organization. Anonymous denial
-            # rules out a public org, but a limited org also hides from guests.
-            # Confirm the probe package's authoritative owner visibility below.
-            anonymous_org, _ = self._get(org, authenticated=False)
+        diagnostics = []
+        private = False
+        for label in ("orgs", "users"):
+            profile = self._privacy_record(label, f"/api/v1/{label}/{OWNER}", diagnostics)
+            private = self._owner_visibility(profile, label, diagnostics) or private
+        if not private:
+            anonymous_org, _ = self._get(f"/api/v1/orgs/{OWNER}", authenticated=False)
+            diagnostics.append(f"anonymous org:HTTP {anonymous_org}")
             if anonymous_org not in (401, 403, 404):
-                raise RegistryError("cannot confirm the crosswire organization is private")
-        else:
-            raise RegistryError(f"organization privacy lookup returned HTTP {status}")
+                raise RegistryError("the crosswire organization must be hidden from guests; " + "; ".join(diagnostics))
 
         digest = hashlib.sha256(PROBE_BYTES).hexdigest()
         with TemporaryDirectory() as temporary:
@@ -138,15 +178,25 @@ class Registry:
             path.write_bytes(PROBE_BYTES)
             self._put_verified(STATE_PACKAGE, PROBE_VERSION, PROBE_NAME, path, digest, len(PROBE_BYTES))
 
-        if status != 200:
-            metadata_status, body = self._get(f"/api/v1/packages/{OWNER}/generic/{STATE_PACKAGE}/{PROBE_VERSION}")
-            package = json.loads(body) if metadata_status == 200 else {}
-            owner = package.get("owner") or {}
-            if (str(owner.get("login", "")).lower() != OWNER or owner.get("visibility") != "private"
-                    or package.get("name") != STATE_PACKAGE or package.get("version") != PROBE_VERSION
-                    or package.get("type") != "generic"):
-                raise RegistryError("cannot verify private crosswire owner visibility from registry metadata; "
-                                    "confirm the organization is private and grant read:organization and write:package")
+        packages = f"/api/v1/packages/{OWNER}"
+        meta = self._privacy_record("probe package", f"{packages}/generic/{STATE_PACKAGE}/{PROBE_VERSION}", diagnostics)
+        query = urlencode({"type": "generic", "q": STATE_PACKAGE, "page": 1, "limit": 50})
+        listing = self._privacy_record("owner packages", f"{packages}?{query}", diagnostics)
+        entries = [("probe package", meta)]
+        if isinstance(listing, list):
+            entries.extend(("owner packages", row) for row in listing)
+        for label, package in entries:
+            if (isinstance(package, dict) and package.get("name") == STATE_PACKAGE
+                    and package.get("type") == "generic"):
+                private = self._owner_visibility(package.get("owner"), label, diagnostics) or private
+
+        if not private:
+            for route, label in (("/api/v1/user/orgs", "user orgs"),
+                                 (f"/api/v1/users/{segment(self._user)}/orgs", "named user orgs")):
+                private = self._membership_privacy(route, label, diagnostics) or private
+        if not private:
+            raise RegistryError("cannot verify private crosswire owner visibility; confirm the organization is private "
+                                "and grant read:organization and write:package; " + "; ".join(diagnostics))
 
         route = self._payload(STATE_PACKAGE, PROBE_VERSION, PROBE_NAME)
         authorized, data = self._get(route)
