@@ -1,0 +1,95 @@
+name: Back up CrossWire
+
+on:
+  schedule:
+    - cron: '27 2 1 * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List current upstream backup inputs without accessing VDM
+        type: boolean
+        default: false
+      cycle:
+        description: Resume a checkpoint using its original GitHub run ID (optional)
+        type: string
+        required: false
+  # Start the first backup as soon as this workflow lands on main.
+  push:
+    branches: [main]
+    paths: ['.github/workflows/backup.yml']
+
+permissions: {}
+
+concurrency:
+  group: private-crosswire-backup
+  queue: max
+
+jobs:
+  backup:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    outputs:
+      pending: ${{ steps.sync.outputs.pending }}
+      cycle: ${{ inputs.cycle || github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check for first installation
+        if: github.event_name == 'push'
+        id: bootstrap
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if git cat-file -e "$BEFORE:.github/workflows/backup.yml" 2>/dev/null; then
+            echo 'first=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'first=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Discover upstream files
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        run: python3 scripts/backup.py --list
+      - name: Copy and verify private packages
+        id: sync
+        if: >-
+          (github.event_name != 'push' || steps.bootstrap.outputs.first == 'true') &&
+          !inputs.dry_run
+        env:
+          VDM_PACKAGES_URL: ${{ vars.VDM_PACKAGES_URL || secrets.VDM_PACKAGES_URL || 'https://get.vastdevelopmentmethod.com' }}
+          VDM_PACKAGES_USER: ${{ vars.VDM_PACKAGES_USER || secrets.VDM_PACKAGES_USER }}
+          VDM_PACKAGES_TOKEN: ${{ secrets.VDM_PACKAGES_TOKEN }}
+          BACKUP_CYCLE: ${{ inputs.cycle || github.run_id }}
+        run: |
+          if [[ ! "$BACKUP_CYCLE" =~ ^[0-9]+$ ]]; then
+            echo 'A continuation cycle must be a numeric GitHub run ID.' >&2
+            exit 2
+          fi
+          python3 scripts/backup.py --time-budget 16200
+
+  scheduler:
+    needs: backup
+    if: >-
+      !cancelled() &&
+      ((needs.backup.result == 'success' && needs.backup.outputs.pending == 'true') ||
+       (github.event_name == 'schedule' && !github.event.repository.private))
+    permissions:
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Queue next portion of this backup
+        if: needs.backup.result == 'success' && needs.backup.outputs.pending == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CYCLE: ${{ needs.backup.outputs.cycle }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run backup.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" -f cycle="$CYCLE"
+      - name: Keep the monthly schedule active in an idle public GitHub repository
+        if: github.event_name == 'schedule' && !github.event.repository.private
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/backup.yml/enable"

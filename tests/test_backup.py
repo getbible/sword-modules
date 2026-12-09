@@ -1,0 +1,145 @@
+import copy
+import hashlib
+import sys
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import backup
+
+
+class Store:
+    def __init__(self):
+        self.files = {}
+        self.state = None
+
+    def load_latest_state(self):
+        return copy.deepcopy(self.state)
+
+    def save_state(self, state, stamp):
+        self.state = copy.deepcopy(state)
+
+    def file_info(self, package, version, filename):
+        return self.files.get((package, version, filename))
+
+    def put_file(self, package, version, filename, path, digest, size):
+        key = package, version, filename
+        self.assert_bytes(path, digest, size)
+        row = {"sha256": digest, "size": size}
+        if key in self.files and self.files[key] != row:
+            raise backup.RegistryError("collision")
+        self.files[key] = row
+
+    @staticmethod
+    def assert_bytes(path, digest, size):
+        body = path.read_bytes()
+        assert hashlib.sha256(body).hexdigest() == digest and len(body) == size
+
+
+class BackupTests(unittest.TestCase):
+    def setUp(self):
+        self.store = Store()
+        self.item = {"key":"main/raw/Test.zip", "package":"main-test", "version":"1.2.1",
+                     "filename":"Test.zip", "url":"https://example.org/Test.zip",
+                     "origin":"main", "kind":"module", "module":"Test"}
+        self.body = b"original bytes"
+        self.actual_module = "Test"
+        self.actual_version = "1.2.1"
+        self.gets = 0
+
+    def acquire(self, item, previous, directory):
+        digest = hashlib.sha256(self.body).hexdigest()
+        unchanged = previous and previous["sha256"] == digest
+        path = None
+        if not unchanged:
+            self.gets += 1
+            path = directory / "file"
+            path.write_bytes(self.body)
+        return {"unchanged": bool(unchanged), "path":path, "sha256":digest, "size":len(self.body),
+                "validators":{}, "upstream_version":self.actual_version, "module_ids":[self.actual_module],
+                "placeholder":None if self.body else "empty archive"}
+
+    def sync(self, cycle, errors=(), items=None):
+        selected = {self.item["key"]:self.item} if items is None else items
+        return backup.run_backup(self.store, selected, list(errors), cycle, 2, time.monotonic() + 60)
+
+    def test_versions_repack_rollback_and_remote_loss(self):
+        with patch.object(backup, "acquire", self.acquire):
+            self.assertEqual(self.sync("1"), "complete")
+            self.sync("2")
+            self.assertEqual(self.gets, 1)
+            self.body = b"upstream rebuilt"
+            self.sync("3")
+            version = self.store.state["records"][self.item["key"]]["registry_version"]
+            self.assertTrue(version.startswith("1.2.1.repack-"))
+            self.body = b"original bytes"
+            self.sync("4")
+            self.assertEqual(len(self.store.files), 2)
+            self.store.files.clear()
+            self.sync("5")
+            self.assertEqual(len(self.store.files), 1)
+            self.actual_version = self.item["version"] = "2.0"
+            self.body = b"release two"
+            self.sync("6")
+            self.assertIn(("main-test", "2.0", "Test.zip"), self.store.files)
+
+    def test_missing_or_placeholder_preserves_recovery(self):
+        with patch.object(backup, "acquire", self.acquire):
+            self.sync("1")
+            last_good = self.store.state["last_complete"]
+            self.assertEqual(self.sync("2", ["root unavailable"], {}), "incomplete")
+            self.assertEqual(self.store.state["last_complete"], last_good)
+            self.body = b""
+            self.sync("3")
+            self.sync("4")
+            row = self.store.state["records"][self.item["key"]]
+            self.assertEqual(row["status"], "placeholder")
+            self.assertEqual(row["last_archive"]["registry_version"], "1.2.1")
+            self.sync("5", items={})
+            self.assertEqual(self.store.state["absent_from_catalogs"], [self.item["key"]])
+            self.assertEqual(len(self.store.files), 1)
+
+    def test_same_cycle_retries_only_failed_inputs(self):
+        with patch.object(backup, "acquire", side_effect=OSError("unavailable")):
+            self.assertEqual(self.sync("1"), "incomplete")
+        with patch.object(backup, "acquire", self.acquire):
+            self.assertEqual(self.sync("1"), "complete")
+            self.sync("1")
+            self.assertEqual(self.gets, 1)
+            self.assertEqual(self.store.state["counts"], {"archived":1})
+
+    def test_continuation_resumes_past_verified_items(self):
+        items = {k: {**self.item, "key": k} for k in ("a", "b")}
+        # A single worker takes the first item before the deadline, then stops.
+        with patch.object(backup, "acquire", self.acquire), patch.object(
+                backup.time, "monotonic", side_effect=[0, 0, 2, 2]):
+            status = backup.run_backup(self.store, items, [], "cycle", 1, 1)
+        self.assertEqual(status, "in-progress")
+        self.assertIsNone(self.store.state["last_complete"])
+        self.assertEqual(set(self.store.state["records"]), {"a"})
+        with patch.object(backup, "acquire", self.acquire):
+            self.assertEqual(self.sync("cycle", items=items), "complete")
+        self.assertEqual(self.gets, 2)
+        self.assertEqual(set(self.store.state["records"]), {"a", "b"})
+
+    def test_archive_identity_controls_package_and_version(self):
+        self.actual_module = "Actual"
+        self.actual_version = "1.0"
+        with patch.object(backup, "acquire", self.acquire):
+            self.sync("1")
+            self.sync("2")
+        row = self.store.state["records"][self.item["key"]]
+        self.assertEqual(row["module"], "Actual")
+        self.assertEqual(row["registry_version"], "1.0")
+        self.assertEqual(row["listed_module"], "Test")
+        self.assertEqual(self.gets, 1)
+
+    def test_checksum_conflict_keeps_last_good_snapshot(self):
+        with patch.object(backup, "acquire", self.acquire):
+            self.sync("1")
+            last_good = self.store.state["last_complete"]
+            self.store.files["main-test", "1.2.1", "Test.zip"]["size"] = 0
+            self.assertEqual(self.sync("2"), "incomplete")
+            self.assertEqual(self.store.state["last_complete"], last_good)

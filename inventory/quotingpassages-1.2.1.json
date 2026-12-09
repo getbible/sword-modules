@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "QuotingPassages",
+  "version": "1.2.1",
+  "layout": "installed SWORD files",
+  "source_commit": "f79aef949eadf9addb35cf7ec6e08cd38977d473",
+  "provenance": "Third-party copy of an installed module. Each file was downloaded and hashed. Original upstream ZIP SHA-256 is unknown.",
+  "validation": {
+    "reader": "getbiblesword 0.4.0",
+    "published_output_url": "https://commentaries.getbible.net/v1/quotingpassages.json",
+    "comparison": "Projected verse text after expanding linked verse ranges",
+    "verse_coordinates_compared": 2730,
+    "differences": 0
+  },
+  "files": [
+    {
+      "path": "mods.d/quotingpassages.conf",
+      "url": "https://raw.githubusercontent.com/vinlegend1/esword/f79aef949eadf9addb35cf7ec6e08cd38977d473/mods.d/quotingpassages.conf",
+      "sha256": "5bc8dfa5c5b6f83727e36e5ca9d7f4f656847815c7ffa965d92c167c91991fe3",
+      "bytes": 1943
+    },
+    {
+      "path": "modules/comments/zcom/quotingpassages/ot.bzs",
+      "url": "https://raw.githubusercontent.com/vinlegend1/esword/f79aef949eadf9addb35cf7ec6e08cd38977d473/modules/comments/zcom/quotingpassages/ot.bzs",
+      "sha256": "5996b84282b4803030c64abedacabf87d4720afdb38dafbaeee98970c213d4e0",
+      "bytes": 444
+    },
+    {
+      "path": "modules/comments/zcom/quotingpassages/ot.bzv",
+      "url": "https://raw.githubusercontent.com/vinlegend1/esword/f79aef949eadf9addb35cf7ec6e08cd38977d473/modules/comments/zcom/quotingpassages/ot.bzv",
+      "sha256": "76597c84c31e13a7432295d6676c86073e17a726dbfcfe57e21b23c2f732ef47",
+      "bytes": 241150
+    },
+    {
+      "path": "modules/comments/zcom/quotingpassages/ot.bzz",
+      "url": "https://raw.githubusercontent.com/vinlegend1/esword/f79aef949eadf9addb35cf7ec6e08cd38977d473/modules/comments/zcom/quotingpassages/ot.bzz",
+      "sha256": "47ca2673616cc68d982bc3f600ba4d860b0e71460d6fa73f1dcc7015e09a5a02",
+      "bytes": 67842
+    },
+    {
+      "path": "modules/comments/zcom/quotingpassages/nt.bzs",
+      "url": "https://raw.githubusercontent.com/vinlegend1/esword/f79aef949eadf9addb35cf7ec6e08cd38977d473/modules/comments/zcom/quotingpassages/nt.bzs",
+      "sha256": "e3cb1b8bc240d6b7396df12d865d24502bd963003f5af306e71829a377b48be0",
+      "bytes": 300
+    },
+    {
+      "path": "modules/comments/zcom/quotingpassages/nt.bzv",
+      "url": "https://raw.githubusercontent.com/vinlegend1/esword/f79aef949eadf9addb35cf7ec6e08cd38977d473/modules/comments/zcom/quotingpassages/nt.bzv",
+      "sha256": "aa582a4c3628b40da85837b32fc79d70feb3d0c595790126bc7cf982eb6bbdb7",
+      "bytes": 82460
+    },
+    {
+      "path": "modules/comments/zcom/quotingpassages/nt.bzz",
+      "url": "https://raw.githubusercontent.com/vinlegend1/esword/f79aef949eadf9addb35cf7ec6e08cd38977d473/modules/comments/zcom/quotingpassages/nt.bzz",
+      "sha256": "8b22c6a2e82d2b0962767011d9de8a75b5cc43f0ec38219f44364a015937e82a",
+      "bytes": 49898
+    }
+  ]
+}
