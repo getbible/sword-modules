@@ -13,10 +13,13 @@ on:
         description: Resume a checkpoint using its original GitHub run ID (optional)
         type: string
         required: false
-  # Start the first backup as soon as this workflow lands on main.
+  # Install on the default branch and retry a failed bootstrap after a publisher fix.
   push:
     branches: [main]
-    paths: ['.github/workflows/backup.yml']
+    paths:
+      - '.github/workflows/backup.yml'
+      - 'scripts/backup.py'
+      - 'scripts/mirror_*.py'
 
 permissions: {}
 
@@ -29,6 +32,7 @@ jobs:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     permissions:
       contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     outputs:
@@ -37,18 +41,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: Check for first installation
+      - name: Check whether the first production backup was started successfully
         if: github.event_name == 'push'
         id: bootstrap
         env:
-          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if git cat-file -e "$BEFORE:.github/workflows/backup.yml" 2>/dev/null; then
-            echo 'first=false' >> "$GITHUB_OUTPUT"
-          else
+          count=$(gh api --method GET \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/backup.yml/runs" \
+            -f branch="$BRANCH" -f event=push -f status=success -f per_page=1 \
+            --jq '.total_count')
+          if [[ "$count" == 0 ]]; then
             echo 'first=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'first=false' >> "$GITHUB_OUTPUT"
           fi
       - name: Discover upstream files
         if: github.event_name == 'workflow_dispatch' && inputs.dry_run
