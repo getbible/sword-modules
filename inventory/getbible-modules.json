@@ -1,0 +1,4828 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-09",
+  "scope": "Configured and published GetBible Bible, commentary and dictionary modules. Archive hashes cover the exact original ZIP bytes at download_url. This is an audit baseline, prior to registry publication.",
+  "sources": {
+    "v2_config": "https://github.com/getbible/v2_builder/blob/ed9f7191a37de17e5a86064c8fb995233acf7d0f/conf/CrosswireModulesMap.json",
+    "v3_config": "https://github.com/getbible/v3_builder/blob/9a04ee19b10954f587cbe64ef95f395bb123bfd5/conf/CrosswireModulesMap.json",
+    "v2_published": "https://github.com/getbible/v2/blob/58ccb95982059a3aae36ebde2a84b99fa34742ab/translations.json",
+    "v2_downloader": "https://github.com/getbible/v2_builder/blob/ed9f7191a37de17e5a86064c8fb995233acf7d0f/src/download.py",
+    "bookmarks": "https://github.com/getbible/v1_bookmark_builder/blob/5ba25f48b81483f0faa94ff50980e69aa442434b/README.md",
+    "v1_data": "https://github.com/getbible/v1/blob/f34a02c4f10d673afbf1b44f0f7e039e9bbc2d3f/README.md",
+    "biola_fetch": "https://github.com/getbible/txtFactory/blob/1972985acaf425faec32626fa91021a12ec360df/fetch.sh",
+    "v3_published": "https://api.getbible.net/v3/translations.json",
+    "v3_policy": "https://github.com/getbible/v3_builder/blob/9a04ee19b10954f587cbe64ef95f395bb123bfd5/conf/PublicationPolicy.json",
+    "v3_downloader": "https://github.com/getbible/v3_builder/blob/9a04ee19b10954f587cbe64ef95f395bb123bfd5/src/download.py",
+    "study_policy": "https://github.com/getbible/v1_study_builder/blob/e6c30e3a662c9840c5dec6d954689f3caecdba76/conf/module_policy.json",
+    "study_catalog_reader": "https://github.com/getbible/v1_study_builder/blob/e6c30e3a662c9840c5dec6d954689f3caecdba76/src/study_builder/catalog.py",
+    "commentaries": "https://commentaries.getbible.net/v1/commentaries.json",
+    "dictionaries": "https://dictionaries.getbible.net/v1/dictionaries.json",
+    "study_build_report": "https://commentaries.getbible.net/v1/build-report.json",
+    "crosswire_main_catalog": "https://crosswire.org/ftpmirror/pub/sword/raw/mods.d.tar.gz",
+    "crosswire_windows_listing": "https://crosswire.org/ftpmirror/pub/sword/packages/win/",
+    "crosswire_attic_catalog": "https://crosswire.org/ftpmirror/pub/sword/atticraw/mods.d.tar.gz",
+    "study_build_report_committed": "https://github.com/getbible/commentaries/blob/dd1860732d6493a80df3576585e5d3fd3a151b58/v1/build-report.json"
+  },
+  "study_build_completed_at": "2026-12-02T00:20:50Z",
+  "study_catalog_source_commits": {
+    "commentaries": "dd1860732d6493a80df3576585e5d3fd3a151b58",
+    "dictionaries": "a553df6abb8a159a88f6ac0293b3f8bedc5489a8"
+  },
+  "counts": {
+    "modules": 174,
+    "by_kind": {
+      "bible": 117,
+      "commentary": 30,
+      "dictionary": 27
+    },
+    "verified_primary_bytes": 354506669,
+    "study_policy_skipped": 52
+  },
+  "modules": [
+    {
+      "id": "AKJV",
+      "kind": "bible",
+      "title": "American King James Version",
+      "consumers": {
+        "v2_builder": "akjv",
+        "v3_builder": "akjv"
+      },
+      "published_versions": {
+        "v2": "2.1",
+        "v3": "2.1"
+      },
+      "source_version": "2.1",
+      "language": "en",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Free non-commercial distribution",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/AKJV.zip",
+        "format": "rawzip",
+        "size_bytes": 1707199,
+        "sha256": "51e2dbc594b30d100cb5d6113d3914bf83ca990be589aa89ede10a09dbcc554c",
+        "descriptor": "mods.d/akjv.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ASV",
+      "kind": "bible",
+      "title": "American Standard Version",
+      "consumers": {
+        "v2_builder": "asv",
+        "v3_builder": "asv"
+      },
+      "published_versions": {
+        "v2": "2.0",
+        "v3": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "en",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ASV.zip",
+        "format": "rawzip",
+        "size_bytes": 3285762,
+        "sha256": "8f3d708510f7122a947a1c3eaa775a03c8ef5b1d456833abf506b78e689fcf18",
+        "descriptor": "mods.d/asv.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Abbott",
+      "kind": "commentary",
+      "title": "Illustrated New Testament",
+      "consumers": {
+        "v1_study_builder": "abbott"
+      },
+      "published_versions": {
+        "study_v1": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "en",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Abbott.zip",
+        "format": "rawzip",
+        "size_bytes": 435868,
+        "sha256": "e5461109956d18e5056c097c4bd2f06b1a6e489c05970354282f2bbf5d10e3e6",
+        "descriptor": "mods.d/abbott.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/abbott/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "AbbottSmith",
+      "kind": "dictionary",
+      "title": "G. Abbott-Smith's A Manual Greek Lexicon of the New Testament",
+      "consumers": {
+        "v1_study_builder": "abbottsmith"
+      },
+      "published_versions": {
+        "study_v1": "4.1"
+      },
+      "source_version": "4.1",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/AbbottSmith.zip",
+        "format": "rawzip",
+        "size_bytes": 1408268,
+        "sha256": "6746ce4438f755d93e1296f1e9a7d386acf0a1eb96b446a9d28c46546b94b1e0",
+        "descriptor": "mods.d/abbottsmith.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/abbottsmith/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "AbbottSmithStrongs",
+      "kind": "dictionary",
+      "title": "G. Abbott-Smith's A Manual Greek Lexicon (with Strongs) of the New Testament",
+      "consumers": {
+        "v1_study_builder": "abbottsmithstrongs"
+      },
+      "published_versions": {
+        "study_v1": "4.1"
+      },
+      "source_version": "4.1",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/AbbottSmithStrongs.zip",
+        "format": "rawzip",
+        "size_bytes": 1648387,
+        "sha256": "c26e68cc15cb3b735438b66a5f7cf268cf7a1e8d0f738b8401110878b5a371b3",
+        "descriptor": "mods.d/abbottsmithstrongs.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/abbottsmithstrongs/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Afr1953",
+      "kind": "bible",
+      "title": "Ou Vertaling",
+      "consumers": {
+        "v2_builder": "aov",
+        "v3_builder": "aov"
+      },
+      "published_versions": {
+        "v2": "1.3.3",
+        "v3": "1.3.3"
+      },
+      "source_version": "1.3.3",
+      "language": "af",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Afr1953.zip",
+        "format": "rawzip",
+        "size_bytes": 1447525,
+        "sha256": "2f850d330d05796dc8d6995bb28790c944ebd449ff68c65c6c29ef4b7fcffded",
+        "descriptor": "mods.d/afr1953.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Alb",
+      "kind": "bible",
+      "title": "Albanian Bible",
+      "consumers": {
+        "v2_builder": "alb",
+        "v3_builder": "alb"
+      },
+      "published_versions": {
+        "v2": "2.0",
+        "v3": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "sq",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Alb.zip",
+        "format": "rawzip",
+        "size_bytes": 1588203,
+        "sha256": "94914d39d3ee01295c8f087d587aa2ca4cf0751142617d4e3d2e2ceeb8adbb60",
+        "descriptor": "mods.d/alb.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Aleppo",
+      "kind": "bible",
+      "title": "Aleppo Codex",
+      "consumers": {
+        "v2_builder": "aleppo",
+        "v3_builder": "aleppo"
+      },
+      "published_versions": {
+        "v2": "2.0.1",
+        "v3": "2.0.1"
+      },
+      "source_version": "2.0.1",
+      "language": "hbo",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Aleppo.zip",
+        "format": "rawzip",
+        "size_bytes": 863859,
+        "sha256": "6a4fa5968075669695a05050a4882cb2fdb93790f041b9e2e3bace1a692c0798",
+        "descriptor": "mods.d/aleppo.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "AmTract",
+      "kind": "dictionary",
+      "title": "American Tract Society Bible Dictionary",
+      "consumers": {
+        "v1_study_builder": "amtract"
+      },
+      "published_versions": {
+        "study_v1": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "en",
+      "driver": "RawLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/AmTract.zip",
+        "format": "rawzip",
+        "size_bytes": 758670,
+        "sha256": "ef921a77d299648acfeaadffda4c58fd31a8d0771d59fe8f3d5f39204500ea4c",
+        "descriptor": "mods.d/amtract.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/amtract/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "AraSVD",
+      "kind": "bible",
+      "title": "Smith and Van Dyke",
+      "consumers": {
+        "v2_builder": "arabicsv",
+        "v3_builder": "arabicsv"
+      },
+      "published_versions": {
+        "v2": "2.3",
+        "v3": "2.3"
+      },
+      "source_version": "2.3",
+      "language": "ar",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission granted to distribute non-commercially in SWORD format",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/AraSVD.zip",
+        "format": "rawzip",
+        "size_bytes": 1941467,
+        "sha256": "fc41e9bdab7d0d4c10e7648f81c3b445b035e9568702ae3b2d4fe4aaa7a37d3d",
+        "descriptor": "mods.d/arasvd.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ArmEastern",
+      "kind": "bible",
+      "title": "Eastern (Genesis Exodus Gospels)",
+      "consumers": {
+        "v2_builder": "easternarmenian",
+        "v3_builder": "easternarmenian"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "hy",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ArmEastern.zip",
+        "format": "rawzip",
+        "size_bytes": 334979,
+        "sha256": "21d6d381734458e584416af6552d762f366a6cfadb2f7710d855b83a19f2f689",
+        "descriptor": "mods.d/armeastern.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ArmWestern",
+      "kind": "bible",
+      "title": "Western NT",
+      "consumers": {
+        "v2_builder": "westernarmenian",
+        "v3_builder": "westernarmenian"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "hy",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ArmWestern.zip",
+        "format": "rawzip",
+        "size_bytes": 428741,
+        "sha256": "bc273232f6b822b9d957fb318396b7863aa5bba9cae3e8e90c108808dd9916f2",
+        "descriptor": "mods.d/armwestern.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "BBE",
+      "kind": "bible",
+      "title": "Basic English Bible",
+      "consumers": {
+        "v2_builder": "basicenglish",
+        "v3_builder": "basicenglish"
+      },
+      "published_versions": {
+        "v2": "1.3",
+        "v3": "1.3"
+      },
+      "source_version": "1.3",
+      "language": "en",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/BBE.zip",
+        "format": "rawzip",
+        "size_bytes": 1391890,
+        "sha256": "a4a554dc988043b735bd346f2b4015357073cb59f8720fecde7ae128563222e6",
+        "descriptor": "mods.d/bbe.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "BDBGlosses_Strongs",
+      "kind": "dictionary",
+      "title": "BDB Glosses (Strong's)",
+      "consumers": {
+        "v1_study_builder": "bdbglosses_strongs"
+      },
+      "published_versions": {
+        "study_v1": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/BDBGlosses_Strongs.zip",
+        "format": "rawzip",
+        "size_bytes": 488453,
+        "sha256": "4cda9e2e00da715cf69657e2ea7828ac76faa9f73b3b59d1d95f20dea54aaad7",
+        "descriptor": "mods.d/bdbglosses_strongs.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/bdbglosses_strongs/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Barnes",
+      "kind": "commentary",
+      "title": "Barnes' New Testament Notes",
+      "consumers": {
+        "v1_study_builder": "barnes"
+      },
+      "published_versions": {
+        "study_v1": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "en",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Barnes.zip",
+        "format": "rawzip",
+        "size_bytes": 5812827,
+        "sha256": "9e8edc0333875c214124371b3862df118ad3a76ade7753cb2faeed3484615baf",
+        "descriptor": "mods.d/barnes.conf"
+      },
+      "publication_status": "retained",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/barnes/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "BasHautin",
+      "kind": "bible",
+      "title": "(Navarro Labourdin) NT",
+      "consumers": {
+        "v2_builder": "basque",
+        "v3_builder": "basque"
+      },
+      "published_versions": {
+        "v2": "1.5",
+        "v3": "1.5"
+      },
+      "source_version": "1.5",
+      "language": "eu",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/BasHautin.zip",
+        "format": "rawzip",
+        "size_bytes": 426714,
+        "sha256": "c9254a9451492eafba5efb3f0ee65c929585d54e798eee2f079e45c096ccd919",
+        "descriptor": "mods.d/bashautin.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "BretonNT",
+      "kind": "bible",
+      "title": "Gospels",
+      "consumers": {
+        "v2_builder": "breton",
+        "v3_builder": "breton"
+      },
+      "published_versions": {
+        "v2": "1.1.1",
+        "v3": "1.1.1"
+      },
+      "source_version": "1.1.1",
+      "language": "br",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/BretonNT.zip",
+        "format": "rawzip",
+        "size_bytes": 392278,
+        "sha256": "c22ad831917e37b3eba903f673c2fe17bf48425d3ea887190f52e762b186f16f",
+        "descriptor": "mods.d/bretonnt.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "BurCBCM",
+      "kind": "bible",
+      "title": "ဤဘာသာပြန်ကျမ်းကိုကက်သလစ်ဆရာတော်များရုံးချုပ်ရှိ  သမမ္မာ ကျမ်းစာတမန်တော်လုပ်ငန်းကော်မစ်ရှင်မှပံ့ပိုးပေးပါသည်။",
+      "consumers": {
+        "v2_builder": "burcbcm",
+        "v3_builder": "burcbcm"
+      },
+      "published_versions": {
+        "v2": "1.2.1",
+        "v3": "1.2.1"
+      },
+      "source_version": "1.2.1",
+      "language": "my",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/BurCBCM.zip",
+        "format": "rawzip",
+        "size_bytes": 953114,
+        "sha256": "2ae48d7d342556e61c81e71c995545397cb6a6114e6eb220a7fac1d070187d94",
+        "descriptor": "mods.d/burcbcm.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "BurJudson",
+      "kind": "bible",
+      "title": "Judson (1835)",
+      "consumers": {
+        "v2_builder": "judson",
+        "v3_builder": "judson"
+      },
+      "published_versions": {
+        "v2": "1.3",
+        "v3": "1.3"
+      },
+      "source_version": "1.3",
+      "language": "my",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/BurJudson.zip",
+        "format": "rawzip",
+        "size_bytes": 2099482,
+        "sha256": "707327e952ddac7c9c596ac299dc1312f6c22d3e5a5faabb4583c33889193341",
+        "descriptor": "mods.d/burjudson.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Burkitt",
+      "kind": "commentary",
+      "title": "Burkitt's Expository Notes",
+      "consumers": {
+        "v1_study_builder": "burkitt"
+      },
+      "published_versions": {
+        "study_v1": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "en",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Burkitt.zip",
+        "format": "rawzip",
+        "size_bytes": 2693444,
+        "sha256": "6433217cf653e7b45db189aa4c6dc148c35018e6bcb89f945a64a9a2cc02fb12",
+        "descriptor": "mods.d/burkitt.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/burkitt/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "CBC",
+      "kind": "dictionary",
+      "title": "Condensed Biblical Cyclopedia",
+      "consumers": {
+        "v1_study_builder": "cbc"
+      },
+      "published_versions": {
+        "study_v1": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "en",
+      "driver": "RawLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/CBC.zip",
+        "format": "rawzip",
+        "size_bytes": 133831,
+        "sha256": "3a639182fcbf8359ec7bd954b5fb88be82da1b859825d1e82e3be6a34078b626",
+        "descriptor": "mods.d/cbc.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/cbc/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "CSlElizabeth",
+      "kind": "bible",
+      "title": "1757 Church Slavonic Elizabeth Bible",
+      "consumers": {
+        "v2_builder": "csielizabeth",
+        "v3_builder": "csielizabeth"
+      },
+      "published_versions": {
+        "v2": "1.5.2",
+        "v3": "1.5.2"
+      },
+      "source_version": "1.5.2",
+      "language": "cu",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/CSlElizabeth.zip",
+        "format": "rawzip",
+        "size_bytes": 1894644,
+        "sha256": "96705c572eda109fa42203dfd0fbcece54ecbe8a940e568455f4f4051e698652",
+        "descriptor": "mods.d/cslelizabeth.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Calo",
+      "kind": "bible",
+      "title": "El Evangelio segun S. Lucas, traducido al Romaní, ó dialecto de los Gitanos de España",
+      "consumers": {
+        "v2_builder": "calo",
+        "v3_builder": "calo"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "rmq",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Calo.zip",
+        "format": "rawzip",
+        "size_bytes": 52819,
+        "sha256": "56eb6778b6a17b1aef39a960035e7854f74615ad36a7865e2da68ba6535ac99b",
+        "descriptor": "mods.d/calo.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "CalvinCommentaries",
+      "kind": "commentary",
+      "title": "Calvin's Collected Commentaries",
+      "consumers": {
+        "v1_study_builder": "calvincommentaries"
+      },
+      "published_versions": {
+        "study_v1": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "en",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/CalvinCommentaries.zip",
+        "format": "rawzip",
+        "size_bytes": 20897508,
+        "sha256": "df66fc8c03537499ad006d069481d2c95b600887cdbd6ce75ec5d264b573192a",
+        "descriptor": "mods.d/calvincommentaries.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/calvincommentaries/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Catena",
+      "kind": "commentary",
+      "title": "Catena Aurea (Thomas Aquinas)",
+      "consumers": {
+        "v1_study_builder": "catena"
+      },
+      "published_versions": {
+        "study_v1": "1.0.1"
+      },
+      "source_version": "1.0.1",
+      "language": "en",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Catena.zip",
+        "format": "rawzip",
+        "size_bytes": 2272947,
+        "sha256": "b48c9d75bbc142a9bf4f4e078026d049e386e27a263169f26dca112dde619918",
+        "descriptor": "mods.d/catena.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/catena/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Cawdrey",
+      "kind": "dictionary",
+      "title": "A Table Alphabeticall by Robert Cawdrey (1604)",
+      "consumers": {
+        "v1_study_builder": "cawdrey"
+      },
+      "published_versions": {
+        "study_v1": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Cawdrey.zip",
+        "format": "rawzip",
+        "size_bytes": 110761,
+        "sha256": "9e6aaa6e29b1d885dbf70f3bbe1adaf29dc72b823de4c28dc500f3e7d36ea9c5",
+        "descriptor": "mods.d/cawdrey.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/cawdrey/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Chamorro",
+      "kind": "bible",
+      "title": "(Psalms Gospels Acts)",
+      "consumers": {
+        "v2_builder": "chamorro",
+        "v3_builder": "chamorro"
+      },
+      "published_versions": {
+        "v2": "2.7.2",
+        "v3": "2.7.2"
+      },
+      "source_version": "2.7.2",
+      "language": "ch",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Freely distributable",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/win/Chamorro.zip",
+        "format": "win",
+        "size_bytes": 983460,
+        "sha256": "8fa1dba61ce0da4836e9d396118cf68c603cac53735121a4693b382da82a741e",
+        "descriptor": "newmods/chamorro.conf"
+      },
+      "catalog": "CrossWire Attic",
+      "archive_descriptor_sha256": "54e60142dd985d06a7346250cf6e90ce2a9c4788103d7e9e9ab2b68b17ac733b",
+      "upstream_history": {
+        "History_2.7.2": [
+          "Encoding entry corrected "
+        ],
+        "History_2.7.1": [
+          "normalized History dates (2013-08-20)"
+        ],
+        "History_2.7": [
+          "Compressed the module (2006-10-25)"
+        ],
+        "History_2.6": [
+          "In Salmo 41:5 capitalize the first \"y\" (\"y enemigujo jasangan\" is now \"Y enemigujo jasangan\"). (2006-04-17)"
+        ],
+        "History_2.5": [
+          "In Salmo 150:1 replace \"alaba gue\" with \"alaba güe\". (2005-11-16)"
+        ],
+        "History_2.4": [
+          "In San Lucas 13:17 remove red Letter markup on \"Mayute ya ti manasiña machule gui tase pot y minegae y güijan.\" (2005-08-03)"
+        ],
+        "History_2.3": [
+          "For San Juan 7:39, \"sa si Jesus ti rumesibe y minalagña,\" comma (,) replaced with a period (.). (2005-07-25)"
+        ],
+        "History_2.2": [
+          "Red Letter markup removed for San Lucas 13:17. (2005-07-13)"
+        ],
+        "History_2.1": [
+          "For Y Checho Y Apostoles Sija 26:29, \"Ya si Pablo ilegña,\" comma (,) replaced with a period (.). (2005-06-05)"
+        ],
+        "History_2.0": [
+          "For San Juan 12:34, \"Na y Lajin taotao nesesita umajatsa?\" removed red-letter markup. (2005-04-05)"
+        ],
+        "History_1.9": [
+          "For San Mateo 4:4, red-letter \"Matugue esta:\". (2005-02-15)"
+        ],
+        "History_1.8": [
+          "For San Marcos 1:17, red-letter these two words \"Maela dalalagyo\". (2005-02-10)"
+        ],
+        "History_1.7": [
+          "For San Juan 10:11, typo in the first word - removed the accent mark in the word Guajo. (2004-06-25)"
+        ],
+        "History_1.6": [
+          "For San Mateo 17:11, capitalization and punctuation correction; added Red Letter markup. (2004-03-11)"
+        ],
+        "History_1.5": [
+          "Typo fixed in the \"About\" entry below. (2004-02-28)"
+        ],
+        "History_1.4": [
+          "Red Letter markup corrected/updated for New Testament books, \"San Mateo\", \"San Marcos\", \"San Lucas\", \"San Juan\", and \"Y Checho Y Apostoles Sija\". (2004-02-23)"
+        ],
+        "History_1.0": [
+          "The 1908 Chamorro Bible introduced as a module for CrossWire Bible Society's \"The SWORD Project\".  This is an important date in the 1908 Chamorro Bible's history. (2004-02-19)"
+        ]
+      },
+      "verified_alternates": [
+        {
+          "download_url": "https://crosswire.org/ftpmirror/pub/sword/atticraw/packages/Chamorro.zip",
+          "format": "rawzip",
+          "size_bytes": 288021,
+          "sha256": "b05780677e7d042f84eb2c1b7a4a27b408854164f71bd18bbcfb0dad495af1a1",
+          "descriptor": "mods.d/chamorro.conf",
+          "installed_file_count": 7
+        }
+      ]
+    },
+    {
+      "id": "Che1860",
+      "kind": "bible",
+      "title": "Cherokee New Testament (1860) with Sequoyah transliterated forms",
+      "consumers": {
+        "v2_builder": "che1860",
+        "v3_builder": "che1860"
+      },
+      "published_versions": {
+        "v2": "2.0",
+        "v3": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "chr",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Che1860.zip",
+        "format": "rawzip",
+        "size_bytes": 848919,
+        "sha256": "4a259d1a0d39ce26b39bc188b84a308d3abab67b0a9c3b9731f0c49e3fb7c877",
+        "descriptor": "mods.d/che1860.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ChiNCVs",
+      "kind": "bible",
+      "title": "NCV Simplified",
+      "consumers": {
+        "v2_builder": "cns",
+        "v3_builder": "cns"
+      },
+      "published_versions": {
+        "v2": "1.1.1",
+        "v3": "1.1.1"
+      },
+      "source_version": "1.1.1",
+      "language": "zh-Hans",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ChiNCVs.zip",
+        "format": "rawzip",
+        "size_bytes": 1652052,
+        "sha256": "360a0a1830170b3ddb932fdff39812de34f8b08d05aa7affeda011c7f6fabffe",
+        "descriptor": "mods.d/chincvs.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ChiNCVt",
+      "kind": "bible",
+      "title": "NCV Traditional",
+      "consumers": {
+        "v2_builder": "cnt",
+        "v3_builder": "cnt"
+      },
+      "published_versions": {
+        "v2": "1.1.1",
+        "v3": "1.1.1"
+      },
+      "source_version": "1.1.1",
+      "language": "zh-Hant",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ChiNCVt.zip",
+        "format": "rawzip",
+        "size_bytes": 1657879,
+        "sha256": "d8c5aac44f20ccc75b8c7a3f8fcbcba928b8858c403b9a4aac2115dfb4a7b827",
+        "descriptor": "mods.d/chincvt.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ChiUn",
+      "kind": "bible",
+      "title": "Union Traditional",
+      "consumers": {
+        "v2_builder": "cut",
+        "v3_builder": "cut"
+      },
+      "published_versions": {
+        "v2": "3.1",
+        "v3": "3.1"
+      },
+      "source_version": "3.1",
+      "language": "zh-Hant",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ChiUn.zip",
+        "format": "rawzip",
+        "size_bytes": 3063530,
+        "sha256": "f03e7e5f031521c18fe6dad268d8f5ce0570b4584959c72e3a5f100bfcd38676",
+        "descriptor": "mods.d/chiun.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ChiUnL",
+      "kind": "bible",
+      "title": "聖經 (文理和合)",
+      "consumers": {
+        "v2_builder": "chiunl",
+        "v3_builder": "chiunl"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "lzh",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ChiUnL.zip",
+        "format": "rawzip",
+        "size_bytes": 1076943,
+        "sha256": "137bdb6a4767f114258b16d9bff2a169b633736fcfec4639b9d3c6c40071f6c2",
+        "descriptor": "mods.d/chiunl.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ChiUns",
+      "kind": "bible",
+      "title": "Union Simplified",
+      "consumers": {
+        "v2_builder": "cus",
+        "v3_builder": "cus"
+      },
+      "published_versions": {
+        "v2": "3.1",
+        "v3": "3.1"
+      },
+      "source_version": "3.1",
+      "language": "zh-Hans",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ChiUns.zip",
+        "format": "rawzip",
+        "size_bytes": 3049616,
+        "sha256": "37fcef08bd3b5f42f5d7b8e0a9326075f9f41e6aa39906711b092f105ae4857e",
+        "descriptor": "mods.d/chiuns.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Clarke",
+      "kind": "commentary",
+      "title": "Adam Clarke's Commentary and critical notes on the Bible",
+      "consumers": {
+        "v1_study_builder": "clarke"
+      },
+      "published_versions": {
+        "study_v1": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "en",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Clarke.zip",
+        "format": "rawzip",
+        "size_bytes": 8627265,
+        "sha256": "56bb33d3bf0f50c1609f4dd10ac81e7450bb0e8aae93bf340074ccb5e207a44f",
+        "descriptor": "mods.d/clarke.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/clarke/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "CopNT",
+      "kind": "bible",
+      "title": "New Testament",
+      "consumers": {
+        "v2_builder": "coptic",
+        "v3_builder": "coptic"
+      },
+      "published_versions": {
+        "v2": "1.0.1",
+        "v3": "1.0.1"
+      },
+      "source_version": "1.0.1",
+      "language": "cop",
+      "driver": "zText",
+      "distribution_license": null,
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/CopNT.zip",
+        "format": "rawzip",
+        "size_bytes": 469161,
+        "sha256": "14de3a18daabfd7a323ccea282b908f18a4ca7db7613e2b9d78d40f888b0403b",
+        "descriptor": "mods.d/copnt.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "CopSahHorner",
+      "kind": "bible",
+      "title": "Sahidic NT",
+      "consumers": {
+        "v2_builder": "sahidic",
+        "v3_builder": "sahidic"
+      },
+      "published_versions": {
+        "v2": "1.5",
+        "v3": "1.5"
+      },
+      "source_version": "1.5",
+      "language": "cop",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/CopSahHorner.zip",
+        "format": "rawzip",
+        "size_bytes": 439256,
+        "sha256": "4f074891e60cab8e59cb8ebaa64cb207ae990ae78270df5be290fb0a8e7d2132",
+        "descriptor": "mods.d/copsahhorner.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Cro",
+      "kind": "bible",
+      "title": "Croatian",
+      "consumers": {
+        "v2_builder": "croatia",
+        "v3_builder": "croatia"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "hr",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/win/Cro.zip",
+        "format": "win",
+        "size_bytes": 2163092,
+        "sha256": "55b6a6ed5da64459cd6ee0252867533f6b9991b4a9c076e1b097d2990913ac2f",
+        "descriptor": "newmods/cro.conf"
+      },
+      "catalog": null,
+      "archive_descriptor_sha256": "0e27acc1b9ee37f386f3755e39d567692f12d914d0d6689c6961be3d2dd01c02",
+      "upstream_history": {}
+    },
+    {
+      "id": "CzeBKR",
+      "kind": "bible",
+      "title": "Czech BKR",
+      "consumers": {
+        "v2_builder": "bkr",
+        "v3_builder": "bkr"
+      },
+      "published_versions": {
+        "v2": "1.5",
+        "v3": "1.5"
+      },
+      "source_version": "1.5",
+      "language": "cs",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/CzeBKR.zip",
+        "format": "rawzip",
+        "size_bytes": 1611276,
+        "sha256": "06955b86360ef312e8a2ea70c9ea3c252ef8902f65f35fcf487194ea16c8cac1",
+        "descriptor": "mods.d/czebkr.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "CzeCEP",
+      "kind": "bible",
+      "title": "Czech CEP",
+      "consumers": {
+        "v2_builder": "cep",
+        "v3_builder": "cep"
+      },
+      "published_versions": {
+        "v2": "1.9",
+        "v3": "1.9"
+      },
+      "source_version": "1.9",
+      "language": "cs",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/CzeCEP.zip",
+        "format": "rawzip",
+        "size_bytes": 1551235,
+        "sha256": "127988b84b3fa055a1549986853d2ea28332ccdcc5cc06c91c9f25d00fba6f44",
+        "descriptor": "mods.d/czecep.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "DRC",
+      "kind": "bible",
+      "title": "Douay Rheims",
+      "consumers": {
+        "v2_builder": "douayrheims",
+        "v3_builder": "douayrheims"
+      },
+      "published_versions": {
+        "v2": "2.0",
+        "v3": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "en",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/DRC.zip",
+        "format": "rawzip",
+        "size_bytes": 1679446,
+        "sha256": "1a7a01a07c6e15d66037aaf97a01877638cc8ba78b8369c39897d979a1bc83fe",
+        "descriptor": "mods.d/drc.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "DTN",
+      "kind": "commentary",
+      "title": "Darby Translation Notes",
+      "consumers": {
+        "v1_study_builder": "dtn"
+      },
+      "published_versions": {
+        "study_v1": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "en",
+      "driver": "RawCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/DTN.zip",
+        "format": "rawzip",
+        "size_bytes": 332159,
+        "sha256": "3c62e4f03a755d51a2b3d297b96d4dc305f5f37aef9fe5959df95501cc33f9d6",
+        "descriptor": "mods.d/dtn.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/dtn/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "DaNT1819",
+      "kind": "bible",
+      "title": "Danish New Testament from 1819 with original orthography",
+      "consumers": {
+        "v2_builder": "danish1819",
+        "v3_builder": "danish1819"
+      },
+      "published_versions": {
+        "v2": "1.0.1",
+        "v3": "1.0.1"
+      },
+      "source_version": "1.0.1",
+      "language": "da",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/DaNT1819.zip",
+        "format": "rawzip",
+        "size_bytes": 390326,
+        "sha256": "309f61ee4f8cc1ae4dd9c833224de8c447f447fb4e46884af079036202891664",
+        "descriptor": "mods.d/dant1819.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "DaOT1871NT1907",
+      "kind": "bible",
+      "title": "Danish OT1871 + NT1907 with original orthography",
+      "consumers": {
+        "v2_builder": "danish1871",
+        "v3_builder": "danish1871"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "da",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/DaOT1871NT1907.zip",
+        "format": "rawzip",
+        "size_bytes": 1762253,
+        "sha256": "f3c2565160a27a67078ce52652b0d63bdb07aa1db77f93d61b90ed00f71914ef",
+        "descriptor": "mods.d/daot1871nt1907.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "DaOT1931NT1907",
+      "kind": "bible",
+      "title": "Danish",
+      "consumers": {
+        "v2_builder": "danish",
+        "v3_builder": "danish"
+      },
+      "published_versions": {
+        "v2": "1.0.2",
+        "v3": "1.0.2"
+      },
+      "source_version": "1.0.2",
+      "language": "da",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/DaOT1931NT1907.zip",
+        "format": "rawzip",
+        "size_bytes": 1627614,
+        "sha256": "ffd883ea1669bf097e5cd33e46d71f3fa48aee976bfd0ddc01e3722a04ba48da",
+        "descriptor": "mods.d/daot1931nt1907.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Daily",
+      "kind": "dictionary",
+      "title": "Jonathan Bagster's Daily Light on the Daily Path",
+      "consumers": {
+        "v1_study_builder": "daily"
+      },
+      "published_versions": {
+        "study_v1": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "en",
+      "driver": "RawLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Daily.zip",
+        "format": "rawzip",
+        "size_bytes": 312408,
+        "sha256": "57062c6f383db42345875e5b87509cd1fb74a9010681021ca791eb0eb8c008cc",
+        "descriptor": "mods.d/daily.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/daily/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Dari",
+      "kind": "bible",
+      "title": "Dari Translation",
+      "consumers": {
+        "v2_builder": "dari",
+        "v3_builder": "dari"
+      },
+      "published_versions": {
+        "v2": "1.0.2",
+        "v3": "1.0.2"
+      },
+      "source_version": "1.0.2",
+      "language": "prs",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Dari.zip",
+        "format": "rawzip",
+        "size_bytes": 1820090,
+        "sha256": "3a2f12eb7cd965264f44ef9837c4af8c3addb5fffa1d0e6bcfe5c70122f15922",
+        "descriptor": "mods.d/dari.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Dodson",
+      "kind": "dictionary",
+      "title": "Dodson Greek-English Lexicon",
+      "consumers": {
+        "v1_study_builder": "dodson"
+      },
+      "published_versions": {
+        "study_v1": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Dodson.zip",
+        "format": "rawzip",
+        "size_bytes": 234157,
+        "sha256": "218fed10955634b4252854478079c5e37d96724452cc9ca1639f5424a39becfe",
+        "descriptor": "mods.d/dodson.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/dodson/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "DutKant",
+      "kind": "commentary",
+      "title": "Kanttekeningen Statenvertaling",
+      "consumers": {
+        "v1_study_builder": "dutkant"
+      },
+      "published_versions": {
+        "study_v1": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "nl",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/DutKant.zip",
+        "format": "rawzip",
+        "size_bytes": 4741349,
+        "sha256": "6e71af47ed5c1f1b3759f47a198b83ba010a09e90506a92f85d773f3b086557e",
+        "descriptor": "mods.d/dutkant.conf"
+      },
+      "publication_status": "retained",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/dutkant/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "DutSVV",
+      "kind": "bible",
+      "title": "Dutch Staten Vertaling",
+      "consumers": {
+        "v2_builder": "statenvertaling",
+        "v3_builder": "statenvertaling"
+      },
+      "published_versions": {
+        "v2": "2.1.1",
+        "v3": "2.1.1"
+      },
+      "source_version": "2.1.1",
+      "language": "nl",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/DutSVV.zip",
+        "format": "rawzip",
+        "size_bytes": 1606261,
+        "sha256": "e980fa558a04d8117dff6a432e824e3fbe4aa3cb3fdd6b56c4d261133eb810f5",
+        "descriptor": "mods.d/dutsvv.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "DutSVVA",
+      "kind": "bible",
+      "title": "De ganse Heilige Schrift bevattende al de kanonieke boeken van het Oude en Nieuwe Testament, met de apocriefe (deuterocanonieke) boeken",
+      "consumers": {
+        "v2_builder": "statenvertalinga",
+        "v3_builder": "statenvertalinga"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "nl",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/DutSVVA.zip",
+        "format": "rawzip",
+        "size_bytes": 6988478,
+        "sha256": "930ad36f04feff867196aba29590588167e4588937cc9d583949e5af9911150e",
+        "descriptor": "mods.d/dutsvva.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Easton",
+      "kind": "dictionary",
+      "title": "Easton's Bible Dictionary",
+      "consumers": {
+        "v1_study_builder": "easton"
+      },
+      "published_versions": {
+        "study_v1": "2.0.1"
+      },
+      "source_version": "2.0.1",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Easton.zip",
+        "format": "rawzip",
+        "size_bytes": 1437674,
+        "sha256": "f6dd054554764e2e97d5d189a697eb26039054578a9ccf98ce668ab810341c6e",
+        "descriptor": "mods.d/easton.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/easton/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Esperanto",
+      "kind": "bible",
+      "title": "Esperanto",
+      "consumers": {
+        "v2_builder": "esperanto",
+        "v3_builder": "esperanto"
+      },
+      "published_versions": {
+        "v2": "2.1",
+        "v3": "2.1"
+      },
+      "source_version": "2.1",
+      "language": "eo",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Esperanto.zip",
+        "format": "rawzip",
+        "size_bytes": 1480284,
+        "sha256": "47ed3df8c4142146f4792a49a32dbbb79b411d27e2b64902ebb2f893c2013292",
+        "descriptor": "mods.d/esperanto.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Est",
+      "kind": "bible",
+      "title": "Estonian",
+      "consumers": {
+        "v2_builder": "estonian",
+        "v3_builder": "estonian"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "et",
+      "driver": "zText",
+      "distribution_license": null,
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Est.zip",
+        "format": "rawzip",
+        "size_bytes": 432887,
+        "sha256": "5ff68ebafba81aa5094a5780f0fabc9e530a8f2887aabef36192a563c63a9528",
+        "descriptor": "mods.d/est.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Eusebian_num",
+      "kind": "dictionary",
+      "title": "Eusebian Numbers",
+      "consumers": {
+        "v1_study_builder": "eusebian_num"
+      },
+      "published_versions": {
+        "study_v1": "1.1"
+      },
+      "source_version": "1.1",
+      "language": null,
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Eusebian_num.zip",
+        "format": "rawzip",
+        "size_bytes": 35235,
+        "sha256": "680d43d2566d016f99bb26da6c04624c14deda79dfe5d81444443db33fe4fb46",
+        "descriptor": "mods.d/eusebian.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/eusebian_num/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "FinBiblia",
+      "kind": "bible",
+      "title": "Finnish Bible (1776)",
+      "consumers": {
+        "v2_builder": "finnish1776",
+        "v3_builder": "finnish1776"
+      },
+      "published_versions": {
+        "v2": "2.1",
+        "v3": "2.1"
+      },
+      "source_version": "2.1",
+      "language": "fi",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/FinBiblia.zip",
+        "format": "rawzip",
+        "size_bytes": 1885389,
+        "sha256": "d0ffb25568548226ca17809063d93228dcd424e6f899c92be7d7b10b1d9674d5",
+        "descriptor": "mods.d/finbiblia.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "FinPR",
+      "kind": "bible",
+      "title": "Pyha Raamattu (1933 1938)",
+      "consumers": {
+        "v2_builder": "pyharaamattu1933",
+        "v3_builder": "pyharaamattu1933"
+      },
+      "published_versions": {
+        "v2": "2.0",
+        "v3": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "fi",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/FinPR.zip",
+        "format": "rawzip",
+        "size_bytes": 1908602,
+        "sha256": "a568258b7c809c1ad1c5dc7b3bdb7141d99c643919c77762488e0c83c0009314",
+        "descriptor": "mods.d/finpr.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "FinPR92",
+      "kind": "bible",
+      "title": "Pyha Raamattu (1992)",
+      "consumers": {
+        "v2_builder": "pyharaamattu1992",
+        "v3_builder": "pyharaamattu1992"
+      },
+      "published_versions": {
+        "v2": "1.2",
+        "v3": "1.2"
+      },
+      "source_version": "1.2",
+      "language": "fi",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/FinPR92.zip",
+        "format": "rawzip",
+        "size_bytes": 1613867,
+        "sha256": "0fc79a53db6970a6cd28b57bc0f44a9c4de452c99d1f269dde96bf6f12c3350d",
+        "descriptor": "mods.d/finpr92.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "FreAug",
+      "kind": "commentary",
+      "title": "Commentaires de la Bible par Saint Augustin",
+      "consumers": {
+        "v1_study_builder": "freaug"
+      },
+      "published_versions": {
+        "study_v1": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "fr",
+      "driver": "zCom4",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/FreAug.zip",
+        "format": "rawzip",
+        "size_bytes": 7788291,
+        "sha256": "35242dc0c00a65f49a43809dbea7e435a8f3aa11b53d9610d99a8837bfa332da",
+        "descriptor": "mods.d/freaug.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/freaug/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "FreChry",
+      "kind": "commentary",
+      "title": "Commentaires de la Bible par Saint Jean Chrysostome",
+      "consumers": {
+        "v1_study_builder": "frechry"
+      },
+      "published_versions": {
+        "study_v1": "2.2"
+      },
+      "source_version": "2.2",
+      "language": "fr",
+      "driver": "zCom4",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/FreChry.zip",
+        "format": "rawzip",
+        "size_bytes": 8266108,
+        "sha256": "8306215448bed75df6c496ef9ec0804037f7bb5903379d3e6c56a55d47ba4e40",
+        "descriptor": "mods.d/frechry.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/frechry/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "FreJND",
+      "kind": "bible",
+      "title": "Darby",
+      "consumers": {
+        "v2_builder": "darby",
+        "v3_builder": "darby"
+      },
+      "published_versions": {
+        "v2": "3.3",
+        "v3": "3.3"
+      },
+      "source_version": "3.3",
+      "language": "fr",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/FreJND.zip",
+        "format": "rawzip",
+        "size_bytes": 3215692,
+        "sha256": "0c08f4ca5e06247c77359bcc3a27a21552fa4d2c338a802e3935b774db676b7b",
+        "descriptor": "mods.d/frejnd.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "FreJer",
+      "kind": "commentary",
+      "title": "Commentaires de la Bible par Saint Jérôme",
+      "consumers": {
+        "v1_study_builder": "frejer"
+      },
+      "published_versions": {
+        "study_v1": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "fr",
+      "driver": "zCom4",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/FreJer.zip",
+        "format": "rawzip",
+        "size_bytes": 4492676,
+        "sha256": "a36e55f31aa60487a7c492b2502ede5a4442c395345841ce99158da03e75f192",
+        "descriptor": "mods.d/frejer.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/frejer/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "FreMartin",
+      "kind": "bible",
+      "title": "Martin (1744)",
+      "consumers": {
+        "v2_builder": "martin",
+        "v3_builder": "martin"
+      },
+      "published_versions": {
+        "v2": "1.2",
+        "v3": "1.2"
+      },
+      "source_version": "1.2",
+      "language": "fr",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/win/FreMartin.zip",
+        "format": "win",
+        "size_bytes": 2361763,
+        "sha256": "5113260c7a4f110698024e0e6e262c539de4bd6c9e7932b0e06a00fd76e2038e",
+        "descriptor": "newmods/fremartin.conf"
+      },
+      "catalog": "CrossWire Attic",
+      "archive_descriptor_sha256": "114af2f491689c6568c2a378cdb0b31612ae5b1f6c91d73d7188e6bdcefd5e3a",
+      "upstream_history": {
+        "History_1.2": [
+          "Re-made module from new text source"
+        ],
+        "History_1.1": [
+          "Updated text source"
+        ],
+        "History_1.0": [
+          "First version"
+        ]
+      },
+      "verified_alternates": [
+        {
+          "download_url": "https://crosswire.org/ftpmirror/pub/sword/atticraw/packages/FreMartin.zip",
+          "format": "rawzip",
+          "size_bytes": 1665141,
+          "sha256": "f9735b28cae9d0ba76a012e2c8ea58aa1861fabf0d02d3ef724a3ea23ec5d566",
+          "descriptor": "mods.d/fremartin.conf",
+          "installed_file_count": 7
+        }
+      ]
+    },
+    {
+      "id": "FreSegond1910",
+      "kind": "bible",
+      "title": "Louis Segond (1910)",
+      "consumers": {
+        "v2_builder": "ls1910",
+        "v3_builder": "ls1910"
+      },
+      "published_versions": {
+        "v2": "4.0",
+        "v3": "4.0"
+      },
+      "source_version": "4.0",
+      "language": "fr",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/FreSegond1910.zip",
+        "format": "rawzip",
+        "size_bytes": 2912317,
+        "sha256": "fa6b94c5355353bc3b76971947d0053ccf027e7cf58828c165df1098533c2d43",
+        "descriptor": "mods.d/fresegond1910.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "GerElb1871",
+      "kind": "bible",
+      "title": "Elberfelder (1871)",
+      "consumers": {
+        "v2_builder": "elberfelder",
+        "v3_builder": "elberfelder"
+      },
+      "published_versions": {
+        "v2": "1.2",
+        "v3": "1.2"
+      },
+      "source_version": "1.2",
+      "language": "de",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/GerElb1871.zip",
+        "format": "rawzip",
+        "size_bytes": 1749307,
+        "sha256": "9196a3729487be75fb20b77c580015b5db49827b2e9f9bd9bf772a63ffc8e750",
+        "descriptor": "mods.d/gerelb1871.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "GerElb1905",
+      "kind": "bible",
+      "title": "Elberfelder (1905)",
+      "consumers": {
+        "v2_builder": "elberfelder1905",
+        "v3_builder": "elberfelder1905"
+      },
+      "published_versions": {
+        "v2": "1.6",
+        "v3": "1.6"
+      },
+      "source_version": "1.6",
+      "language": "de",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/GerElb1905.zip",
+        "format": "rawzip",
+        "size_bytes": 1585058,
+        "sha256": "6840e4d9b79de2450369b4295927169544840274feaf2e272955f9f82a2cd321",
+        "descriptor": "mods.d/gerelb1905.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "GerLut1545",
+      "kind": "bible",
+      "title": "Luther (1545)",
+      "consumers": {
+        "v2_builder": "luther1545",
+        "v3_builder": "luther1545"
+      },
+      "published_versions": {
+        "v2": "2.0.1",
+        "v3": "2.0.1"
+      },
+      "source_version": "2.0.1",
+      "language": "de",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/win/GerLut1545.zip",
+        "format": "win",
+        "size_bytes": 2213872,
+        "sha256": "f3f8baecd8ecfa3935b308854386b11d2f9c8c898675f263396c342b68c5d9be",
+        "descriptor": "newmods/gerlut1545.conf"
+      },
+      "catalog": "CrossWire Attic",
+      "archive_descriptor_sha256": "58b0ab815756ace38e4200576c1adf7ff2b64aa50c1a90c534e904c80c7ef9fa",
+      "upstream_history": {
+        "History_2.0.1": [
+          "Description updated to reflect orthographic updates (2014-02-25)"
+        ],
+        "History_2.0": [
+          "Rebuilt from source, with corrections based on other online sources; undid vandalism indicated by 1.1; corrected versification errors; added book of Judges (2013-10-11)"
+        ],
+        "History_1.2.1": [
+          "Corrected .conf format & encoding (2011-07-24)"
+        ],
+        "History_1.2": [
+          "Encoded all characters as UTF-8, the german umlauts work now in Sword for Windows. (2002-11-07)"
+        ],
+        "History_1.1": [
+          "Re-added psalms greater than 100, replaced GOtt* by Gott*, JEsu* by Jesu* and HErr* by HERR* (2002-06-09)"
+        ],
+        "History_1.0": [
+          "Use updated text, compressed module (2002-05-26)"
+        ],
+        "History_0.92": [
+          "Changed module name from \"GerLut 1545\" to \"GerLut1545\" for SWORD compatibility. (2000-09-17)"
+        ],
+        "History_0.91": [
+          "some spelling errors corrected (2000-09-09)"
+        ],
+        "History_0.90": [
+          "First official version (2000-08-30)"
+        ]
+      },
+      "verified_alternates": [
+        {
+          "download_url": "https://crosswire.org/ftpmirror/pub/sword/atticraw/packages/GerLut1545.zip",
+          "format": "rawzip",
+          "size_bytes": 1517287,
+          "sha256": "23434c41f4523266dbf96cc07a934b2a36ebb5868846086fe2686e80d71491ca",
+          "descriptor": "mods.d/gerlut1545.conf",
+          "installed_file_count": 7
+        }
+      ]
+    },
+    {
+      "id": "GerSch",
+      "kind": "bible",
+      "title": "Schlachter (1951)",
+      "consumers": {
+        "v2_builder": "schlachter",
+        "v3_builder": "schlachter"
+      },
+      "published_versions": {
+        "v2": "2.1",
+        "v3": "2.1"
+      },
+      "source_version": "2.1",
+      "language": "de",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Free non-commercial distribution",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/GerSch.zip",
+        "format": "rawzip",
+        "size_bytes": 2603507,
+        "sha256": "af612223a93f67f4c17c1638982310378e82520dcfb046e92027356e4fc6a9e7",
+        "descriptor": "mods.d/gersch.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "GreVamvas",
+      "kind": "bible",
+      "title": "Greek Modern",
+      "consumers": {
+        "v2_builder": "moderngreek",
+        "v3_builder": "moderngreek"
+      },
+      "published_versions": {
+        "v2": "1.0.3",
+        "v3": "1.0.3"
+      },
+      "source_version": "1.0.3",
+      "language": "el",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/GreVamvas.zip",
+        "format": "rawzip",
+        "size_bytes": 1875084,
+        "sha256": "3e1593fab993ad189fcaa8a848280f70337d11d5dd154b9bda6d0087a7bf3b5d",
+        "descriptor": "mods.d/grevamvas.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "HebModern",
+      "kind": "bible",
+      "title": "Hebrew Modern",
+      "consumers": {
+        "v2_builder": "modernhebrew",
+        "v3_builder": "modernhebrew"
+      },
+      "published_versions": {
+        "v2": "1.2",
+        "v3": "1.2"
+      },
+      "source_version": "1.2",
+      "language": "he",
+      "driver": "zText",
+      "distribution_license": null,
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/HebModern.zip",
+        "format": "rawzip",
+        "size_bytes": 1171549,
+        "sha256": "4aa63b0e80e763eaa92c5c826899ec72c41277284d0a9184c7076985375c70a9",
+        "descriptor": "mods.d/hebmodern.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Hitchcock",
+      "kind": "dictionary",
+      "title": "Hitchcock's Bible Names",
+      "consumers": {
+        "v1_study_builder": "hitchcock"
+      },
+      "published_versions": {
+        "study_v1": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Hitchcock.zip",
+        "format": "rawzip",
+        "size_bytes": 91660,
+        "sha256": "1c22a6482246274f463a5365232de8f79b445971f2de336b670a9b4d73fc74e4",
+        "descriptor": "mods.d/hitchcock.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/hitchcock/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "HunKar",
+      "kind": "bible",
+      "title": "Hungarian Karoli",
+      "consumers": {
+        "v2_builder": "karoli",
+        "v3_builder": "karoli"
+      },
+      "published_versions": {
+        "v2": "2.0",
+        "v3": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "hu",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/HunKar.zip",
+        "format": "rawzip",
+        "size_bytes": 2448161,
+        "sha256": "db3d0f3d82168895e3c4092b7006ec4f4988474eeaa17542471c8fa41661d106",
+        "descriptor": "mods.d/hunkar.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ISBE",
+      "kind": "dictionary",
+      "title": "International Standard Bible Encyclopedia",
+      "consumers": {
+        "v1_study_builder": "isbe"
+      },
+      "published_versions": {
+        "study_v1": "2.2"
+      },
+      "source_version": "2.2",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/ISBE.zip",
+        "format": "rawzip",
+        "size_bytes": 9987447,
+        "sha256": "4de747545d9c349ab724bc1708b01df5481e3b93e5e51077f859dd8a32023a32",
+        "descriptor": "mods.d/isbe.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/isbe/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ItaDio",
+      "kind": "bible",
+      "title": "Giovanni Diodati Bible (1649)",
+      "consumers": {
+        "v2_builder": "giovanni",
+        "v3_builder": "giovanni"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "it",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ItaDio.zip",
+        "format": "rawzip",
+        "size_bytes": 1579402,
+        "sha256": "03a2b0ed8da7d016da8432ef9d859ce68216f1fbd8bb3facbba2971cfee12f9d",
+        "descriptor": "mods.d/itadio.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ItaRive",
+      "kind": "bible",
+      "title": "Riveduta Bible (1927)",
+      "consumers": {
+        "v2_builder": "riveduta",
+        "v3_builder": "riveduta"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "it",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ItaRive.zip",
+        "format": "rawzip",
+        "size_bytes": 1575958,
+        "sha256": "14a63e221f46702a3720081c0a9b11aa4f1a862c8b32c1a8ca451c6a91b55f4b",
+        "descriptor": "mods.d/itarive.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "JFB",
+      "kind": "commentary",
+      "title": "Jamieson Fausset Brown Bible Commentary",
+      "consumers": {
+        "v1_study_builder": "jfb"
+      },
+      "published_versions": {
+        "study_v1": "3.0"
+      },
+      "source_version": "3.0",
+      "language": "en",
+      "driver": "zCom4",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/JFB.zip",
+        "format": "rawzip",
+        "size_bytes": 5687741,
+        "sha256": "69a4b72f569918fa10c2dd8573f462a532828a0931d2813d08e72b898f0c2594",
+        "descriptor": "mods.d/jfb.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/jfb/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "JapBungo",
+      "kind": "bible",
+      "title": "明治元訳「舊約聖書」(1953年版) 大正改訳「新約聖書",
+      "consumers": {
+        "v2_builder": "japbungo",
+        "v3_builder": "japbungo"
+      },
+      "published_versions": {
+        "v2": "2.0",
+        "v3": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "ja",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/JapBungo.zip",
+        "format": "rawzip",
+        "size_bytes": 2296968,
+        "sha256": "1acc5048206ba75ade77b3cb146568809a28151a53ce314cfc721d080aca75e6",
+        "descriptor": "mods.d/japbungo.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "JapDenmo",
+      "kind": "bible",
+      "title": "Japanese Denmo 電網聖書",
+      "consumers": {
+        "v2_builder": "japdenmo",
+        "v3_builder": "japdenmo"
+      },
+      "published_versions": {
+        "v2": "1.1.1",
+        "v3": "1.1.1"
+      },
+      "source_version": "1.1.1",
+      "language": "ja",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/JapDenmo.zip",
+        "format": "rawzip",
+        "size_bytes": 344068,
+        "sha256": "28e8e1f2387a37bfeddefe1b73a9afbc9455e59d9336497452720e4c2cffacc3",
+        "descriptor": "mods.d/japdenmo.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "JapKougo",
+      "kind": "bible",
+      "title": "Japanese Kougo-yaku 口語訳「聖書」(1954/1955年版)",
+      "consumers": {
+        "v2_builder": "japkougo",
+        "v3_builder": "japkougo"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "ja",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/JapKougo.zip",
+        "format": "rawzip",
+        "size_bytes": 2113786,
+        "sha256": "76409195a7f7354774edfe3825f6b3b06801fbb283e85fb2a685fe9fb7716d9f",
+        "descriptor": "mods.d/japkougo.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "JapRaguet",
+      "kind": "bible",
+      "title": "Japanese Raguet-yaku ラゲ訳「我主イエズスキリストの新約聖書」(1910年版)",
+      "consumers": {
+        "v2_builder": "japraguet",
+        "v3_builder": "japraguet"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "ja",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/JapRaguet.zip",
+        "format": "rawzip",
+        "size_bytes": 645470,
+        "sha256": "c40588ed2652c6ceae56f582e8bc075b926d9bd900bc2f61c0f32744b0a46375",
+        "descriptor": "mods.d/japraguet.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "KD",
+      "kind": "commentary",
+      "title": "Keil and Delitzsch Biblical Commentary on the Old Testament",
+      "consumers": {
+        "v1_study_builder": "kd"
+      },
+      "published_versions": {
+        "study_v1": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "en",
+      "driver": "zCom4",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/KD.zip",
+        "format": "rawzip",
+        "size_bytes": 11170353,
+        "sha256": "ca3bdb6a04c0b717ee2faed71b432d58195db96f217f490ce6f7d9c36a2876f7",
+        "descriptor": "mods.d/kd.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/kd/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "KJV",
+      "kind": "bible",
+      "title": "King James Version",
+      "consumers": {
+        "v2_builder": "kjv",
+        "v3_builder": "kjv"
+      },
+      "published_versions": {
+        "v2": "3.1",
+        "v3": "3.1"
+      },
+      "source_version": "3.1",
+      "language": "en",
+      "driver": "zText",
+      "distribution_license": "GPL",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/KJV.zip",
+        "format": "rawzip",
+        "size_bytes": 4026621,
+        "sha256": "873815aa4b4123025616d1f41eae75f412111275f4c3884e36f92d4f46dcba1d",
+        "descriptor": "mods.d/kjv.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "KJVA",
+      "kind": "bible",
+      "title": "King James Version (1769) with Strongs Numbers and Morphology and CatchWords, including Apocrypha (without glosses)",
+      "consumers": {
+        "v2_builder": "kjva",
+        "v3_builder": "kjva"
+      },
+      "published_versions": {
+        "v2": "3.1",
+        "v3": "3.1"
+      },
+      "source_version": "3.1",
+      "language": "en",
+      "driver": "zText",
+      "distribution_license": "GPL",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/KJVA.zip",
+        "format": "rawzip",
+        "size_bytes": 4325130,
+        "sha256": "48483b1e7f6e27f3def800941d6c1593877eeb70ce406a11f193d302cbcd2238",
+        "descriptor": "mods.d/kjva.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "KLV",
+      "kind": "bible",
+      "title": "Klingon Language Version of the World English Bible",
+      "consumers": {
+        "v2_builder": "klv",
+        "v3_builder": "klv"
+      },
+      "published_versions": {
+        "v2": "2.2",
+        "v3": "2.2"
+      },
+      "source_version": "2.2",
+      "language": "tlh",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/KLV.zip",
+        "format": "rawzip",
+        "size_bytes": 1519624,
+        "sha256": "b8895cbfe37c2459db39d4a92b3bc6bd8fca5451b6bf64da63d76c8eab1a5033",
+        "descriptor": "mods.d/klv.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "KLVen_iklingon",
+      "kind": "dictionary",
+      "title": "Klingon Language Version English to Klingon mapping lexicon",
+      "consumers": {
+        "v1_study_builder": "klven_iklingon"
+      },
+      "published_versions": {
+        "study_v1": "2.1"
+      },
+      "source_version": "2.1",
+      "language": "tlh",
+      "driver": "RawLD4",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/KLVen_iklingon.zip",
+        "format": "rawzip",
+        "size_bytes": 10511,
+        "sha256": "638abd5ee4b3553b6d56b2bec1ca6ba2a53410b74625396e4b802cdea06ce10a",
+        "descriptor": "mods.d/klveng.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/klven_iklingon/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "KLViklingon_en",
+      "kind": "dictionary",
+      "title": "Klingon Language Version Klingon to English mapping lexicon",
+      "consumers": {
+        "v1_study_builder": "klviklingon_en"
+      },
+      "published_versions": {
+        "study_v1": "2.1"
+      },
+      "source_version": "2.1",
+      "language": "tlh",
+      "driver": "RawLD4",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/KLViklingon_en.zip",
+        "format": "rawzip",
+        "size_bytes": 9920,
+        "sha256": "79e700698df550244ca05b5827955e57a8ce2c6dab7eade752a30c18284cfc5a",
+        "descriptor": "mods.d/klvkln.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/klviklingon_en/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "KorHKJV",
+      "kind": "bible",
+      "title": "Hangul King James Version",
+      "consumers": {
+        "v2_builder": "koreankjv",
+        "v3_builder": "koreankjv"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "ko",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Free non-commercial distribution",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/KorHKJV.zip",
+        "format": "rawzip",
+        "size_bytes": 1711946,
+        "sha256": "604b1e5df2704c59b0de41d9ad6875cfe63147d05a6d79dbd7e73f5a2da3c4f5",
+        "descriptor": "mods.d/korhkjv.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "KorRV",
+      "kind": "bible",
+      "title": "Korean",
+      "consumers": {
+        "v2_builder": "korean",
+        "v3_builder": "korean"
+      },
+      "published_versions": {
+        "v2": "2.0.1",
+        "v3": "2.0.1"
+      },
+      "source_version": "2.0.1",
+      "language": "ko",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/KorRV.zip",
+        "format": "rawzip",
+        "size_bytes": 1476689,
+        "sha256": "194dd52ceabdefb97a60f6627de22e97990e0a43b1b388caf4013d010884ecd7",
+        "descriptor": "mods.d/korrv.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "LXX",
+      "kind": "bible",
+      "title": "OT LXX Accented",
+      "consumers": {
+        "v2_builder": "lxx",
+        "v3_builder": "lxx"
+      },
+      "published_versions": {
+        "v2": "3.2",
+        "v3": "3.2"
+      },
+      "source_version": "3.2",
+      "language": "grc",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Free non-commercial distribution",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/LXX.zip",
+        "format": "rawzip",
+        "size_bytes": 6807506,
+        "sha256": "3180ff1f86f72ecb15f0ed6cff008cd66bb13dfa2048ab11aa69c7b381d10114",
+        "descriptor": "mods.d/lxx.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Latvian",
+      "kind": "bible",
+      "title": "New Testament",
+      "consumers": {
+        "v2_builder": "latvian",
+        "v3_builder": "latvian"
+      },
+      "published_versions": {
+        "v2": "1.4",
+        "v3": "1.4"
+      },
+      "source_version": "1.4",
+      "language": "lv",
+      "driver": "zText",
+      "distribution_license": null,
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Latvian.zip",
+        "format": "rawzip",
+        "size_bytes": 369413,
+        "sha256": "f0810da57af547ea21d0904cb2344cdf23fd34a5b2740774ae86eb85d6021604",
+        "descriptor": "mods.d/latvian.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Lightfoot",
+      "kind": "commentary",
+      "title": "John Lightfoot Commentary",
+      "consumers": {
+        "v1_study_builder": "lightfoot"
+      },
+      "published_versions": {
+        "study_v1": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "en",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Lightfoot.zip",
+        "format": "rawzip",
+        "size_bytes": 644907,
+        "sha256": "bd33d7ca67cc4a829125e16282a6cd9898d41d13ec40f1e362692abbaa5f7d97",
+        "descriptor": "mods.d/lightfoot.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/lightfoot/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "LtKBB",
+      "kind": "bible",
+      "title": "Lithuanian",
+      "consumers": {
+        "v2_builder": "lithuanian",
+        "v3_builder": "lithuanian"
+      },
+      "published_versions": {
+        "v2": "1.7.2",
+        "v3": "1.7.2"
+      },
+      "source_version": "1.7.2",
+      "language": "lt",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/LtKBB.zip",
+        "format": "rawzip",
+        "size_bytes": 1411962,
+        "sha256": "b7852552ef79bcfa2c2198adcad2852b4a56a5d7737be013ddfa1c305ce59eed",
+        "descriptor": "mods.d/ltkbb.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Luther",
+      "kind": "commentary",
+      "title": "Luther's Commentary on Selected Bible Passages",
+      "consumers": {
+        "v1_study_builder": "luther"
+      },
+      "published_versions": {
+        "study_v1": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "en",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Luther.zip",
+        "format": "rawzip",
+        "size_bytes": 3041937,
+        "sha256": "6455a9f07fa501cae6428e79fa9759d0066ced208a55fe40b4f0edcb8bea7d55",
+        "descriptor": "mods.d/luther.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/luther/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "MAK",
+      "kind": "commentary",
+      "title": "Matthias Ansorgs Kommentar",
+      "consumers": {
+        "v1_study_builder": "mak"
+      },
+      "published_versions": {
+        "study_v1": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "de",
+      "driver": "RawCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/MAK.zip",
+        "format": "rawzip",
+        "size_bytes": 365379,
+        "sha256": "9bdd6957f54d7fde65c263d1a87391cc23a361d2f797cd9248777f9ea160e0a9",
+        "descriptor": "mods.d/mak.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/mak/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "MHC",
+      "kind": "commentary",
+      "title": "Matthew Henry's Complete Commentary on the Whole Bible",
+      "consumers": {
+        "v1_study_builder": "mhc"
+      },
+      "published_versions": {
+        "study_v1": "2.2"
+      },
+      "source_version": "2.2",
+      "language": "en",
+      "driver": "zCom4",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/MHC.zip",
+        "format": "rawzip",
+        "size_bytes": 15195123,
+        "sha256": "6bcb936873ca144e317805e5c1677940fd86e2403f7c14517752e44f25c8882b",
+        "descriptor": "mods.d/mhc.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/mhc/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "MHCC",
+      "kind": "commentary",
+      "title": "Matthew Henry's Concise Commentary on the Whole Bible",
+      "consumers": {
+        "v1_study_builder": "mhcc"
+      },
+      "published_versions": {
+        "study_v1": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "en",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/MHCC.zip",
+        "format": "rawzip",
+        "size_bytes": 1773040,
+        "sha256": "f00bc4a6fa160b256f5d35d6c720f5688240d38fb0983bca259eb7a5b5178c9c",
+        "descriptor": "mods.d/mhcc.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/mhcc/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Mal1910",
+      "kind": "bible",
+      "title": "Sathyavedapusthakam (Malayalam Bible) published in 1910",
+      "consumers": {
+        "v2_builder": "mal1910",
+        "v3_builder": "mal1910"
+      },
+      "published_versions": {
+        "v2": "2.0",
+        "v3": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "mlf",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Mal1910.zip",
+        "format": "rawzip",
+        "size_bytes": 2092371,
+        "sha256": "a27140fe5d36fc4941d7b6b29b7d956a61c531809fbbcc8f0fa1981ff664dc5f",
+        "descriptor": "mods.d/mal1910.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ManxGaelic",
+      "kind": "bible",
+      "title": "Manx Gaelic (Esther Jonah 4 Gospels)",
+      "consumers": {
+        "v2_builder": "manxgaelic",
+        "v3_builder": "manxgaelic"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "gv",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ManxGaelic.zip",
+        "format": "rawzip",
+        "size_bytes": 152322,
+        "sha256": "4e8c52aaad570b3fe3f08398723542a6c7d880b32685136c277f3e0e99ad9c55",
+        "descriptor": "mods.d/manxgaelic.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Maori",
+      "kind": "bible",
+      "title": "Maori",
+      "consumers": {
+        "v2_builder": "maori",
+        "v3_builder": "maori"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "mi",
+      "driver": "zText",
+      "distribution_license": null,
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Maori.zip",
+        "format": "rawzip",
+        "size_bytes": 1397374,
+        "sha256": "581e808a3abe52ec35aad2065217cae7f7b8d24a985d67e8a29e5061041cbbb3",
+        "descriptor": "mods.d/maori.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Mg1865",
+      "kind": "bible",
+      "title": "Baiboly Malagasy (1865)",
+      "consumers": {
+        "v2_builder": "mg1865",
+        "v3_builder": "mg1865"
+      },
+      "published_versions": {
+        "v2": "2.0",
+        "v3": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "mg",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Mg1865.zip",
+        "format": "rawzip",
+        "size_bytes": 1559132,
+        "sha256": "10ccc3a7518864ec29441faa1bd38b6d5483dd067c306c123e39fb3ace93d3f4",
+        "descriptor": "mods.d/mg1865.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "MonKJV",
+      "kind": "bible",
+      "title": "Mongolian King James Version",
+      "consumers": {
+        "v2_builder": "monkjv",
+        "v3_builder": "monkjv"
+      },
+      "published_versions": {
+        "v2": "1.4",
+        "v3": "1.4"
+      },
+      "source_version": "1.4",
+      "language": "mn",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/MonKJV.zip",
+        "format": "rawzip",
+        "size_bytes": 684932,
+        "sha256": "19bc32f42af9a26ff2edcf679758631fdd6e8f0974fb58d342e554e2b06b7492",
+        "descriptor": "mods.d/monkjv.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Nave",
+      "kind": "dictionary",
+      "title": "Naveߴs Topical Bible",
+      "consumers": {
+        "v1_study_builder": "nave"
+      },
+      "published_versions": {
+        "study_v1": "3.0"
+      },
+      "source_version": "3.0",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Nave.zip",
+        "format": "rawzip",
+        "size_bytes": 1300879,
+        "sha256": "52d9b7cde04c2abb5187ae804bcb97d93c7344a1358539f50ebc178ac0c945f0",
+        "descriptor": "mods.d/nave.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/nave/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Ndebele",
+      "kind": "bible",
+      "title": "Ndebele Bible",
+      "consumers": {
+        "v2_builder": "ndebele",
+        "v3_builder": "ndebele"
+      },
+      "published_versions": {
+        "v2": "1.2",
+        "v3": "1.2"
+      },
+      "source_version": "1.2",
+      "language": "nd",
+      "driver": "zText",
+      "distribution_license": "GFDL",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Ndebele.zip",
+        "format": "rawzip",
+        "size_bytes": 2670226,
+        "sha256": "fb3ffe2c6c2422907f1b285e519b3bf18aeaeba579d2d20f1717f87d21692cd6",
+        "descriptor": "mods.d/ndebele.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "NlCanisius1939",
+      "kind": "bible",
+      "title": "Petrus Canisius Translation",
+      "consumers": {
+        "v2_builder": "canisius",
+        "v3_builder": "canisius"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "nl",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/NlCanisius1939.zip",
+        "format": "rawzip",
+        "size_bytes": 1790561,
+        "sha256": "e21ace96d27d0f03ab84c7cbd925250f90dd605800aa08f9658df936c4c1ed65",
+        "descriptor": "mods.d/nlcanisius1939.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "NorSMB",
+      "kind": "bible",
+      "title": "Studentmållagsbibelen frå 1921",
+      "consumers": {
+        "v2_builder": "norsmb",
+        "v3_builder": "norsmb"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "nn",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/NorSMB.zip",
+        "format": "rawzip",
+        "size_bytes": 1477046,
+        "sha256": "0a7f3d18c7d806fc84e0848a935764986a048ededd06851790db25ba551fe79f",
+        "descriptor": "mods.d/norsmb.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Norsk",
+      "kind": "bible",
+      "title": "Det Norsk Bibelselskap (1930)",
+      "consumers": {
+        "v2_builder": "bibelselskap",
+        "v3_builder": "bibelselskap"
+      },
+      "published_versions": {
+        "v2": "2.0",
+        "v3": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "nb",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Norsk.zip",
+        "format": "rawzip",
+        "size_bytes": 1509279,
+        "sha256": "1c6a4bc74a137f232aa049582b49c1c5788b9b625cafe73be772445e950b0691",
+        "descriptor": "mods.d/norsk.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "OSHM",
+      "kind": "dictionary",
+      "title": "Open Scriptures Hebrew Morphology",
+      "consumers": {
+        "v1_study_builder": "oshm"
+      },
+      "published_versions": {
+        "study_v1": "2.1"
+      },
+      "source_version": "2.1",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Creative Commons: BY 4.0",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/OSHM.zip",
+        "format": "rawzip",
+        "size_bytes": 99375,
+        "sha256": "310917c2d1f6295166a5d9a492309f19afb8a740f97613be037c5c5eeddd326c",
+        "descriptor": "mods.d/oshm.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/oshm/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "PNT",
+      "kind": "commentary",
+      "title": "The People's New Testament",
+      "consumers": {
+        "v1_study_builder": "pnt"
+      },
+      "published_versions": {
+        "study_v1": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "en",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/PNT.zip",
+        "format": "rawzip",
+        "size_bytes": 871345,
+        "sha256": "880a29670938148c3b5f1715cc78ef534104414baeeea2db5c5c2acc6fb1ed6c",
+        "descriptor": "mods.d/pnt.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/pnt/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Peshitta",
+      "kind": "bible",
+      "title": "Peshitta NT",
+      "consumers": {
+        "v2_builder": "peshitta",
+        "v3_builder": "peshitta"
+      },
+      "published_versions": {
+        "v2": "2.0",
+        "v3": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "syr",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Peshitta.zip",
+        "format": "rawzip",
+        "size_bytes": 324100,
+        "sha256": "badce0aa0a9b70a9c81891ed48d5a9e86de1e24d12ad4ad378e060e03cabc7b9",
+        "descriptor": "mods.d/peshitta.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "PohnOld",
+      "kind": "bible",
+      "title": "Old Public Domain Pohnpeian Bible",
+      "consumers": {
+        "v2_builder": "pohnold",
+        "v3_builder": "pohnold"
+      },
+      "published_versions": {
+        "v2": "1.01",
+        "v3": "1.01"
+      },
+      "source_version": "1.01",
+      "language": "pon",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/PohnOld.zip",
+        "format": "rawzip",
+        "size_bytes": 424926,
+        "sha256": "8f7b4ca75f1538d1d373ea35dc24b8d4eddd319b221320308fea07f707f58249",
+        "descriptor": "mods.d/pohnold.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Pohnpeian",
+      "kind": "bible",
+      "title": "Bible in Pohnpeian language",
+      "consumers": {
+        "v2_builder": "pohnpeian",
+        "v3_builder": "pohnpeian"
+      },
+      "published_versions": {
+        "v2": "1.1.1",
+        "v3": "1.1.1"
+      },
+      "source_version": "1.1.1",
+      "language": "pon",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Pohnpeian.zip",
+        "format": "rawzip",
+        "size_bytes": 1986578,
+        "sha256": "36ad862f47b39be05e3bc936103d0ec1e3175d399f3ca771d9204f3ce2693163",
+        "descriptor": "mods.d/pohnpeian.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "PolGdanska",
+      "kind": "bible",
+      "title": "Polish Biblia Gdanska (1881)",
+      "consumers": {
+        "v2_builder": "polgdanska",
+        "v3_builder": "polgdanska"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "pl",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/PolGdanska.zip",
+        "format": "rawzip",
+        "size_bytes": 1527305,
+        "sha256": "7ff221fb7638b42cead7f24283e9bc5c58570b674c49132f1c057ff8be0a716d",
+        "descriptor": "mods.d/polgdanska.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "PolUGdanska",
+      "kind": "bible",
+      "title": "Updated Gdańsk Bible",
+      "consumers": {
+        "v2_builder": "polugdanska",
+        "v3_builder": "polugdanska"
+      },
+      "published_versions": {
+        "v2": "2.1.2",
+        "v3": "2.1.2"
+      },
+      "source_version": "2.1.2",
+      "language": "pl",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Free non-commercial distribution",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/PolUGdanska.zip",
+        "format": "rawzip",
+        "size_bytes": 2250876,
+        "sha256": "080ee6ed1918f2f2324191a98210680f74f2abc3119416f7f4acd3896c7a2b42",
+        "descriptor": "mods.d/polugdanska.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "PorAlmeida1911",
+      "kind": "bible",
+      "title": "Almeida Atualizada",
+      "consumers": {
+        "v2_builder": "almeida",
+        "v3_builder": "almeida"
+      },
+      "published_versions": {
+        "v2": "0.2.1",
+        "v3": "0.2.1"
+      },
+      "source_version": "0.2.1",
+      "language": "pt",
+      "driver": "zText",
+      "distribution_license": "GPL",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/PorAlmeida1911.zip",
+        "format": "rawzip",
+        "size_bytes": 1486194,
+        "sha256": "c67fcf72f22a7916b695034f2da48c10e38432463aa6c60f6cb48f992ace5fda",
+        "descriptor": "mods.d/poralmeida1911.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "PorBLivre",
+      "kind": "bible",
+      "title": "Bíblia Livre",
+      "consumers": {
+        "v2_builder": "livre",
+        "v3_builder": "livre"
+      },
+      "published_versions": {
+        "v2": "1.0.1",
+        "v3": "1.0.1"
+      },
+      "source_version": "1.0.1",
+      "language": "pt",
+      "driver": "zText",
+      "distribution_license": "Creative Commons Attribution 3.0 Brazil",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/PorBLivre.zip",
+        "format": "rawzip",
+        "size_bytes": 1591833,
+        "sha256": "38ae1451d904958a1fe11bbd1e7ac0024ce19e903f8f9e0d5acf441b0d361ba8",
+        "descriptor": "mods.d/porblivre.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "PorBLivreTR",
+      "kind": "bible",
+      "title": "Bíblia Livre - Textus Receptus",
+      "consumers": {
+        "v2_builder": "livretr",
+        "v3_builder": "livretr"
+      },
+      "published_versions": {
+        "v2": "1.0.1",
+        "v3": "1.0.1"
+      },
+      "source_version": "1.0.1",
+      "language": "pt",
+      "driver": "zText",
+      "distribution_license": "Creative Commons Attribution 3.0 Brazil",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/PorBLivreTR.zip",
+        "format": "rawzip",
+        "size_bytes": 1585746,
+        "sha256": "342303264f5d8343ffca8b14a67d7254bc0621320f4da3d99d2466f3d801688c",
+        "descriptor": "mods.d/porblivretr.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "PotLykins",
+      "kind": "bible",
+      "title": "Potawatomi (Matthew Acts) (Lykins 1844)",
+      "consumers": {
+        "v2_builder": "potawatomi",
+        "v3_builder": "potawatomi"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "pot",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/PotLykins.zip",
+        "format": "rawzip",
+        "size_bytes": 100068,
+        "sha256": "1682bec6e58381904e4d5a54f78bf4f9bbf7ca5b07bf1b6a1caaabd70f378470",
+        "descriptor": "mods.d/potlykins.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "QuotingPassages",
+      "kind": "commentary",
+      "title": "Scripture Passages Quoting Scripture",
+      "consumers": {
+        "v1_study_builder": "quotingpassages"
+      },
+      "published_versions": {
+        "study_v1": "1.2.1"
+      },
+      "source_version": "2.0",
+      "language": "en",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/QuotingPassages.zip",
+        "format": "rawzip",
+        "size_bytes": 354680,
+        "sha256": "9675acc89ccde1bae8e5b48c7fdcdf7cbdaf689fa1541d63222b643ceaba07ae",
+        "descriptor": "mods.d/quotingpassages.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/quotingpassages/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Rieger",
+      "kind": "commentary",
+      "title": "Carl Heinrich Riegers Kommentar",
+      "consumers": {
+        "v1_study_builder": "rieger"
+      },
+      "published_versions": {
+        "study_v1": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "de",
+      "driver": "RawCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Rieger.zip",
+        "format": "rawzip",
+        "size_bytes": 859735,
+        "sha256": "b7bacef4f009a9f7c13a2ea7b5181f7f442be4b498125b92d477e4a0198af119",
+        "descriptor": "mods.d/rieger.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/rieger/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "RomCor",
+      "kind": "bible",
+      "title": "Cornilescu",
+      "consumers": {
+        "v2_builder": "cornilescu",
+        "v3_builder": "cornilescu"
+      },
+      "published_versions": {
+        "v2": "2.1",
+        "v3": "2.1"
+      },
+      "source_version": "2.1",
+      "language": "ro",
+      "driver": "zText",
+      "distribution_license": "Copyrighted. Distribution permitted to CrossWire Bible Society",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/RomCor.zip",
+        "format": "rawzip",
+        "size_bytes": 3056645,
+        "sha256": "c56f8380a696c9daa9d405dbd1b79b3adfcf13f3860a710800d482df2bf018b5",
+        "descriptor": "mods.d/romcor.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "RusSynodal",
+      "kind": "bible",
+      "title": "Synodal Translation (1876)",
+      "consumers": {
+        "v2_builder": "synodal",
+        "v3_builder": "synodal"
+      },
+      "published_versions": {
+        "v2": "1.9.1",
+        "v3": "1.9.1"
+      },
+      "source_version": "1.9.1",
+      "language": "ru",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/RusSynodal.zip",
+        "format": "rawzip",
+        "size_bytes": 2119515,
+        "sha256": "b802570e1783c326552b9e810786efe3df4efcd615f28ccf3a86bae27dbc5022",
+        "descriptor": "mods.d/russynodal.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "RusVZh",
+      "kind": "bible",
+      "title": "Victor Zhuromsky NT",
+      "consumers": {
+        "v2_builder": "zhuromsky",
+        "v3_builder": "zhuromsky"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "ru",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/RusVZh.zip",
+        "format": "rawzip",
+        "size_bytes": 1918395,
+        "sha256": "ae219ac0aa685c5fcfa234a610562c24b18b90a72dd002e30413dee48ceb0f61",
+        "descriptor": "mods.d/rusvzh.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "SAOA",
+      "kind": "dictionary",
+      "title": "Scripture Alphabet Of Animals",
+      "consumers": {
+        "v1_study_builder": "saoa"
+      },
+      "published_versions": {
+        "study_v1": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "en",
+      "driver": "RawLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/SAOA.zip",
+        "format": "rawzip",
+        "size_bytes": 37750,
+        "sha256": "31c03b45d4a9d3889dd77eca5cb57158ee3194cfad856acc7d3b430cff656343",
+        "descriptor": "mods.d/saoa.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/saoa/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "SME",
+      "kind": "dictionary",
+      "title": "C. H. Spurgeon's Morning and Evening: Daily Readings",
+      "consumers": {
+        "v1_study_builder": "sme"
+      },
+      "published_versions": {
+        "study_v1": "1.7"
+      },
+      "source_version": "1.7",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/SME.zip",
+        "format": "rawzip",
+        "size_bytes": 572799,
+        "sha256": "05dbf239295bd39ffd48713d2255a38d5219e70c77d32f129a0c2d969d55174c",
+        "descriptor": "mods.d/sme.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/sme/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Scofield",
+      "kind": "commentary",
+      "title": "Scofield Reference Notes, 1917 Edition",
+      "consumers": {
+        "v1_study_builder": "scofield"
+      },
+      "published_versions": {
+        "study_v1": "2.1"
+      },
+      "source_version": "2.1",
+      "language": "en",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Scofield.zip",
+        "format": "rawzip",
+        "size_bytes": 487890,
+        "sha256": "a3dda2e08db778c6aa5e47805bba236f744cb1c521dd2a94ba6ea02b241cfe77",
+        "descriptor": "mods.d/scofield.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/scofield/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ScotsGaelic",
+      "kind": "bible",
+      "title": "Scots Gaelic (Gospel of Mark)",
+      "consumers": {
+        "v2_builder": "gaelic",
+        "v3_builder": "gaelic"
+      },
+      "published_versions": {
+        "v2": "1.2",
+        "v3": "1.2"
+      },
+      "source_version": "1.2",
+      "language": "gd",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ScotsGaelic.zip",
+        "format": "rawzip",
+        "size_bytes": 34708,
+        "sha256": "6413594abee0512bd595ab3a01ce6f7743806b7976b33b6b38ffa2992d7cabe7",
+        "descriptor": "mods.d/scotsgaelic.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Sentiment",
+      "kind": "commentary",
+      "title": "Sentiment Analysis of the Bible",
+      "consumers": {
+        "v1_study_builder": "sentiment"
+      },
+      "published_versions": {
+        "study_v1": "1.0.1"
+      },
+      "source_version": "1.0.1",
+      "language": "zxx",
+      "driver": "zCom",
+      "distribution_license": "Creative Commons: BY 4.0",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Sentiment.zip",
+        "format": "rawzip",
+        "size_bytes": 409771,
+        "sha256": "6ff1ff798b8405d1f800dfaffa4a5f56789ca7b2eb28a8e857270fc25005382c",
+        "descriptor": "mods.d/sentiment.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/sentiment/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Shona",
+      "kind": "bible",
+      "title": "Shona Bible",
+      "consumers": {
+        "v2_builder": "shona",
+        "v3_builder": "shona"
+      },
+      "published_versions": {
+        "v2": "2.1.1",
+        "v3": "2.1.1"
+      },
+      "source_version": "2.1.1",
+      "language": "sn",
+      "driver": "zText",
+      "distribution_license": "GFDL",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Shona.zip",
+        "format": "rawzip",
+        "size_bytes": 1434267,
+        "sha256": "e5225da9af5643863c3c55cc9da78b7f74c5655497db5fd4d7290efac7826384",
+        "descriptor": "mods.d/shona.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Smith",
+      "kind": "dictionary",
+      "title": "Smith's Bible Dictionary",
+      "consumers": {
+        "v1_study_builder": "smith"
+      },
+      "published_versions": {
+        "study_v1": "1.3"
+      },
+      "source_version": "1.3",
+      "language": "en",
+      "driver": "RawLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Smith.zip",
+        "format": "rawzip",
+        "size_bytes": 1209292,
+        "sha256": "88a2c2d11f70b2484fa39d61a8e821849dca799d51e1593e8a2839f6313a8f9a",
+        "descriptor": "mods.d/smith.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/smith/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "SpaRV",
+      "kind": "bible",
+      "title": "Reina Valera NT (1858)",
+      "consumers": {
+        "v2_builder": "rv1858",
+        "v3_builder": "rv1858"
+      },
+      "published_versions": {
+        "v2": "2.0",
+        "v3": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "es",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SpaRV.zip",
+        "format": "rawzip",
+        "size_bytes": 1516994,
+        "sha256": "fc3b4b16268ff6f2155ea7bebaffe1d339387a4df85fa90b1bb2342348375460",
+        "descriptor": "mods.d/sparv.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "SpaRV1865",
+      "kind": "bible",
+      "title": "Sagradas Escrituras (1569)",
+      "consumers": {
+        "v2_builder": "sse",
+        "v3_builder": "sse"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "es",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SpaRV1865.zip",
+        "format": "rawzip",
+        "size_bytes": 1530877,
+        "sha256": "8bd10ab11a415447302fd08796fd46ccce01d64c06ada7174159ef00a21c5596",
+        "descriptor": "mods.d/sparv1865.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "SpaRV1909",
+      "kind": "bible",
+      "title": "Reina Valera (1909)",
+      "consumers": {
+        "v2_builder": "valera",
+        "v3_builder": "valera"
+      },
+      "published_versions": {
+        "v2": "1.0.1",
+        "v3": "1.0.1"
+      },
+      "source_version": "1.0.1",
+      "language": "es",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SpaRV1909.zip",
+        "format": "rawzip",
+        "size_bytes": 2817495,
+        "sha256": "42eeb57b4e1c3c873b6a8459edda71ba81529b5b55085ed3721507d83ccf2e33",
+        "descriptor": "mods.d/sparv1909.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Spurious",
+      "kind": "commentary",
+      "title": "Tischendorf's Spurious Passages of the GNT",
+      "consumers": {
+        "v1_study_builder": "spurious"
+      },
+      "published_versions": {
+        "study_v1": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "en",
+      "driver": "RawCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Spurious.zip",
+        "format": "rawzip",
+        "size_bytes": 4845,
+        "sha256": "c8db56aeed3c279b229be0a21702fb573cc9ca215002110900f4334ec5d2cebe",
+        "descriptor": "mods.d/spurious.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/spurious/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "SrKDEkavski",
+      "kind": "bible",
+      "title": "Serbian Bible Daničić-Karadžić Ekavski",
+      "consumers": {
+        "v2_builder": "srkdekavski",
+        "v3_builder": "srkdekavski"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "sr",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SrKDEkavski.zip",
+        "format": "rawzip",
+        "size_bytes": 1609954,
+        "sha256": "89683f243591f52b1b3cc6ea22ed1b6e9df8f9ca1dd79501ea316dfec76d0c0b",
+        "descriptor": "mods.d/srkdekavski.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "SrKDIjekav",
+      "kind": "bible",
+      "title": "Serbian Bible Daničić-Karadžić Ijekavski",
+      "consumers": {
+        "v2_builder": "srkdijekav",
+        "v3_builder": "srkdijekav"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "sr",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SrKDIjekav.zip",
+        "format": "rawzip",
+        "size_bytes": 1609798,
+        "sha256": "3deeeb892fb062b6094aa414a9061b6d75f6982d55b140ea9278b40ee8874a13",
+        "descriptor": "mods.d/srkdijekav.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "StrongsGreek",
+      "kind": "dictionary",
+      "title": "Strong's Greek Bible Dictionary",
+      "consumers": {
+        "v1_study_builder": "strongsgreek"
+      },
+      "published_versions": {
+        "study_v1": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/StrongsGreek.zip",
+        "format": "rawzip",
+        "size_bytes": 561494,
+        "sha256": "38f7d29db912d7c6a416cf19bfdefd9bdb9882193634229210a0d10b5cccc434",
+        "descriptor": "mods.d/strongsgreek.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/strongsgreek/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "StrongsHebrew",
+      "kind": "dictionary",
+      "title": "Strong's Hebrew Bible Dictionary",
+      "consumers": {
+        "v1_study_builder": "strongshebrew"
+      },
+      "published_versions": {
+        "study_v1": "1.2"
+      },
+      "source_version": "1.2",
+      "language": "en",
+      "driver": "RawLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/StrongsHebrew.zip",
+        "format": "rawzip",
+        "size_bytes": 532370,
+        "sha256": "51bd1f67e8730ce60ce3ad601faa53e79110f24f695d88f85d914c153204d0e0",
+        "descriptor": "mods.d/strongshebrew.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/strongshebrew/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Swahili",
+      "kind": "bible",
+      "title": "Swahili",
+      "consumers": {
+        "v2_builder": "swahili",
+        "v3_builder": "swahili"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "sw",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Swahili.zip",
+        "format": "rawzip",
+        "size_bytes": 365727,
+        "sha256": "25c47f562fc1be64ae44dbf8fe04d64db9298caab09f6c5d7cfa607026c89dc9",
+        "descriptor": "mods.d/swahili.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Swe1917",
+      "kind": "bible",
+      "title": "Swedish (1917)",
+      "consumers": {
+        "v2_builder": "swedish",
+        "v3_builder": "swedish"
+      },
+      "published_versions": {
+        "v2": "2.0.1",
+        "v3": "2.0.1"
+      },
+      "source_version": "2.0.1",
+      "language": "sv",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Swe1917.zip",
+        "format": "rawzip",
+        "size_bytes": 2375678,
+        "sha256": "cbee2b4301a6b6b9e11629f7f2ed9e63f877140ea6f83f45a83378680deb2236",
+        "descriptor": "mods.d/swe1917.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Swe1917Of",
+      "kind": "dictionary",
+      "title": "Ordförklaringar och sakupplysningar",
+      "consumers": {
+        "v1_study_builder": "swe1917of"
+      },
+      "published_versions": {
+        "study_v1": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "sv",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Swe1917Of.zip",
+        "format": "rawzip",
+        "size_bytes": 61369,
+        "sha256": "92765aaa95e810f35eefe8d9f7ad456f4baac1d6bc2aaa752e3cc4241514a507",
+        "descriptor": "mods.d/swe1917of.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/swe1917of/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "SweKarlXII",
+      "kind": "bible",
+      "title": "Svenska Karl XII:s Bibel (1703)",
+      "consumers": {
+        "v2_builder": "swekarlxii",
+        "v3_builder": "swekarlxii"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "sv",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SweKarlXII.zip",
+        "format": "rawzip",
+        "size_bytes": 1051209,
+        "sha256": "1a069c63895a307e6023aec778739f0d74e0312f49132223b570852c80699025",
+        "descriptor": "mods.d/swekarlxii.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "SweKarlXII1873",
+      "kind": "bible",
+      "title": "Svenska Karl XII:s Bibel (1873)",
+      "consumers": {
+        "v2_builder": "swekarlxii1873",
+        "v3_builder": "swekarlxii1873"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "sv",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SweKarlXII1873.zip",
+        "format": "rawzip",
+        "size_bytes": 1495180,
+        "sha256": "7466ad70afc98ba97c72bc928b658f338fc10dffd186f8cffe80ef04df8333a6",
+        "descriptor": "mods.d/swekarlxii1873.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "TCR",
+      "kind": "dictionary",
+      "title": "Thompson Chain Topics",
+      "consumers": {
+        "v1_study_builder": "tcr"
+      },
+      "published_versions": {
+        "study_v1": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "en",
+      "driver": "RawLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/TCR.zip",
+        "format": "rawzip",
+        "size_bytes": 270381,
+        "sha256": "2725b887b73c3a2c9d386b3aebf00396471a7e95e7f33088ae19b9a9dfd13023",
+        "descriptor": "mods.d/tcr.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/tcr/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "TDavid",
+      "kind": "commentary",
+      "title": "C. H. Spurgeon's Treasury of David",
+      "consumers": {
+        "v1_study_builder": "tdavid"
+      },
+      "published_versions": {
+        "study_v1": "2.1"
+      },
+      "source_version": "2.1",
+      "language": "en",
+      "driver": "zCom4",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/TDavid.zip",
+        "format": "rawzip",
+        "size_bytes": 4956285,
+        "sha256": "d0081cba094f399ceb95f372e13068a4d76814de4529bc6794eab0f2ed6e89cc",
+        "descriptor": "mods.d/tdavid.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/tdavid/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "TFG",
+      "kind": "commentary",
+      "title": "The Fourfold Gospel and Commentary on Acts of Apostles",
+      "consumers": {
+        "v1_study_builder": "tfg"
+      },
+      "published_versions": {
+        "study_v1": "1.5"
+      },
+      "source_version": "1.5",
+      "language": "en",
+      "driver": "RawCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/TFG.zip",
+        "format": "rawzip",
+        "size_bytes": 1031301,
+        "sha256": "c4f95f62d37c005dc233fef8cd998222641b84a399d828b612f4beccc838adec",
+        "descriptor": "mods.d/tfg.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/tfg/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "TR",
+      "kind": "bible",
+      "title": "NT Textus Receptus (1550 1894) Parsed",
+      "consumers": {
+        "v2_builder": "textusreceptus",
+        "v3_builder": "textusreceptus"
+      },
+      "published_versions": {
+        "v2": "3.2",
+        "v3": "3.2"
+      },
+      "source_version": "3.2",
+      "language": "grc",
+      "driver": "zText",
+      "distribution_license": "Creative Commons: BY-NC-SA 4.0",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/TR.zip",
+        "format": "rawzip",
+        "size_bytes": 936134,
+        "sha256": "242e6bc6e2bcd13fd7087776facde97b6fdb6b300739aaf92204dd4ff48f3cec",
+        "descriptor": "mods.d/tr.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "TSK",
+      "kind": "commentary",
+      "title": "Treasury of Scripture Knowledge",
+      "consumers": {
+        "v1_study_builder": "tsk"
+      },
+      "published_versions": {
+        "study_v1": "1.4"
+      },
+      "source_version": "1.4",
+      "language": "en",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/TSK.zip",
+        "format": "rawzip",
+        "size_bytes": 2643739,
+        "sha256": "6784c7099465995a8e66f02ead82b0bca66603c1bdeaf8332949774b7bfd4293",
+        "descriptor": "mods.d/tsk.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/tsk/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "TagAngBiblia",
+      "kind": "bible",
+      "title": "Ang Dating Biblia (1905)",
+      "consumers": {
+        "v2_builder": "tagalog",
+        "v3_builder": "tagalog"
+      },
+      "published_versions": {
+        "v2": "1.2",
+        "v3": "1.2"
+      },
+      "source_version": "1.2",
+      "language": "tl",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/TagAngBiblia.zip",
+        "format": "rawzip",
+        "size_bytes": 1489402,
+        "sha256": "f387b9b93938dba7aba9729d6942f893665c3bf207d77a7fd52421a6a580f874",
+        "descriptor": "mods.d/tagangbiblia.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Tausug",
+      "kind": "bible",
+      "title": "Tausug Kitab Injil",
+      "consumers": {
+        "v2_builder": "tausug",
+        "v3_builder": "tausug"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "tsg",
+      "driver": "zText",
+      "distribution_license": "Creative Commons: by-nd 3.0",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Tausug.zip",
+        "format": "rawzip",
+        "size_bytes": 645228,
+        "sha256": "2f27a490f464df33782f2bd09138bb9cd0913c3267f0e262b8b3985761c94ff3",
+        "descriptor": "mods.d/tausug.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "ThaiKJV",
+      "kind": "bible",
+      "title": "Thai from kjv",
+      "consumers": {
+        "v2_builder": "thai",
+        "v3_builder": "thai"
+      },
+      "published_versions": {
+        "v2": "3.0",
+        "v3": "3.0"
+      },
+      "source_version": "3.0",
+      "language": "th",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ThaiKJV.zip",
+        "format": "rawzip",
+        "size_bytes": 2184955,
+        "sha256": "755341d35502254ef99e5df3f2cb9fdfb8b54f40c8f17e2a5af23a6cc682b12c",
+        "descriptor": "mods.d/thaikjv.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Tisch",
+      "kind": "bible",
+      "title": "NT Tischendorf 8th Ed",
+      "consumers": {
+        "v2_builder": "tischendorf",
+        "v3_builder": "tischendorf"
+      },
+      "published_versions": {
+        "v2": "2.5.1",
+        "v3": "2.5.1"
+      },
+      "source_version": "2.5.1",
+      "language": "grc",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Tisch.zip",
+        "format": "rawzip",
+        "size_bytes": 1480690,
+        "sha256": "59ec56f1a2507275c7c274d932ae84c577271e333175a25b593693664109ba61",
+        "descriptor": "mods.d/tisch.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Torrey",
+      "kind": "dictionary",
+      "title": "R. A. Torrey's New Topical Textbook",
+      "consumers": {
+        "v1_study_builder": "torrey"
+      },
+      "published_versions": {
+        "study_v1": "1.3"
+      },
+      "source_version": "1.3",
+      "language": "en",
+      "driver": "RawLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Torrey.zip",
+        "format": "rawzip",
+        "size_bytes": 422465,
+        "sha256": "9db6e3f1720f868cc9d68cf030db53d157f9726883f0afd49553d05ab4cb7c80",
+        "descriptor": "mods.d/torrey.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/torrey/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "TpiKJPB",
+      "kind": "bible",
+      "title": "King Jems Pisin Baibel",
+      "consumers": {
+        "v2_builder": "tpikjpb",
+        "v3_builder": "tpikjpb"
+      },
+      "published_versions": {
+        "v2": "1.0",
+        "v3": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "tpi",
+      "driver": "zText",
+      "distribution_license": "Creative Commons: BY-NC-ND 4.0",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/TpiKJPB.zip",
+        "format": "rawzip",
+        "size_bytes": 1581463,
+        "sha256": "53f183b50c1019f0f516efc278d662661058926229e27089d9f8d1c6d17825c9",
+        "descriptor": "mods.d/tpikjpb.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "TurHADI",
+      "kind": "bible",
+      "title": "Turkish Easy-to-Read Translation (HADI)",
+      "consumers": {
+        "v2_builder": "turhadi",
+        "v3_builder": "turhadi"
+      },
+      "published_versions": {
+        "v2": "1.1.1",
+        "v3": "1.1.1"
+      },
+      "source_version": "1.1.1",
+      "language": "tr",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/TurHADI.zip",
+        "format": "rawzip",
+        "size_bytes": 548110,
+        "sha256": "539228071f0bd79fd39d48607b7b259274ae4353fd6d17827b289f53fb3b8632",
+        "descriptor": "mods.d/turhadi.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "TurNTB",
+      "kind": "bible",
+      "title": "Turkish",
+      "consumers": {
+        "v2_builder": "turkish",
+        "v3_builder": "turkish"
+      },
+      "published_versions": {
+        "v2": "2.1.1",
+        "v3": "2.1.1"
+      },
+      "source_version": "2.1.1",
+      "language": "tr",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Permission to distribute granted to CrossWire",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/TurNTB.zip",
+        "format": "rawzip",
+        "size_bytes": 2132224,
+        "sha256": "623309697e6a2cc4b4efbac9828045615a2a53e5cf1e82b8ef3b91c0c699e289",
+        "descriptor": "mods.d/turntb.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Tyndale",
+      "kind": "bible",
+      "title": "William Tyndale Bible (1525/1530)",
+      "consumers": {
+        "v2_builder": "tyndale",
+        "v3_builder": "tyndale"
+      },
+      "published_versions": {
+        "v2": "2.1",
+        "v3": "2.1"
+      },
+      "source_version": "2.1",
+      "language": "en",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Tyndale.zip",
+        "format": "rawzip",
+        "size_bytes": 637451,
+        "sha256": "f0aab1009ea6b90e8f441936c65dd6944c62f463deb784b865b6b69cfe60dc93",
+        "descriptor": "mods.d/tyndale.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "UkrKulish",
+      "kind": "bible",
+      "title": "NT (P Kulish 1871)",
+      "consumers": {
+        "v2_builder": "ukranian",
+        "v3_builder": "ukranian"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "uk",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/UkrKulish.zip",
+        "format": "rawzip",
+        "size_bytes": 428367,
+        "sha256": "9770a704ae278180311c3a933bda9fe87fe402f7f7478de8fd981c478f974202",
+        "descriptor": "mods.d/ukrkulish.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "UkrOgienko",
+      "kind": "bible",
+      "title": "Українська Біблія. Переклад Івана Огієнка.",
+      "consumers": {
+        "v2_builder": "ukrogienko",
+        "v3_builder": "ukrogienko"
+      },
+      "published_versions": {
+        "v2": "3.1",
+        "v3": "3.1"
+      },
+      "source_version": "3.1",
+      "language": "uk",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/UkrOgienko.zip",
+        "format": "rawzip",
+        "size_bytes": 2072710,
+        "sha256": "2c72aaead98944041b7165bc53b9991be6b55173c4c01a25b5294fc2d1284432",
+        "descriptor": "mods.d/ukrogienko.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Uma",
+      "kind": "bible",
+      "title": "Uma NT",
+      "consumers": {
+        "v2_builder": "uma",
+        "v3_builder": "uma"
+      },
+      "published_versions": {
+        "v2": "1.2",
+        "v3": "1.2"
+      },
+      "source_version": "1.2",
+      "language": "ppk",
+      "driver": "zText",
+      "distribution_license": "Copyrighted; Free non-commercial distribution",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Uma.zip",
+        "format": "rawzip",
+        "size_bytes": 431731,
+        "sha256": "236142a5a359577e1bfab38ddfe4610ef3935753d94a57a71e38dac1c18932d5",
+        "descriptor": "mods.d/uma.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "VarApp",
+      "kind": "commentary",
+      "title": "NT Manuscript Variant Apparatus",
+      "consumers": {
+        "v1_study_builder": "varapp"
+      },
+      "published_versions": {
+        "study_v1": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "grc",
+      "driver": "zCom",
+      "distribution_license": "Creative Commons: CC0",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/VarApp.zip",
+        "format": "rawzip",
+        "size_bytes": 925096,
+        "sha256": "41077c896c3013d1f3fe722e992e14f055495c09f53cd49f5b7548bd8f78b3e2",
+        "descriptor": "mods.d/varapp.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/varapp/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "VieStrongsGreek",
+      "kind": "dictionary",
+      "title": "Richard Helleme’s Greek-English-Vietnamese Dictionary in Vietnamese",
+      "consumers": {
+        "v1_study_builder": "viestrongsgreek"
+      },
+      "published_versions": {
+        "study_v1": "1.1.1"
+      },
+      "source_version": "1.1.1",
+      "language": "vi",
+      "driver": "zLD",
+      "distribution_license": "Creative Commons: BY 4.0",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/VieStrongsGreek.zip",
+        "format": "rawzip",
+        "size_bytes": 555009,
+        "sha256": "f679d6a8ce35041df27ba83e42abe5824b0b2bed9af12acb41d76d267ad638d9",
+        "descriptor": "mods.d/viestrongsgreek.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/viestrongsgreek/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Viet",
+      "kind": "bible",
+      "title": "Vietnamese (1934)",
+      "consumers": {
+        "v2_builder": "vietnamese",
+        "v3_builder": "vietnamese"
+      },
+      "published_versions": {
+        "v2": "1.4.1",
+        "v3": "1.4.1"
+      },
+      "source_version": "1.4.1",
+      "language": "vi",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Viet.zip",
+        "format": "rawzip",
+        "size_bytes": 1557474,
+        "sha256": "d536c3058d403cc3263b655e6e140481ad1ff57f9b96c448ed9cc648d7000165",
+        "descriptor": "mods.d/viet.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "VulgClementine",
+      "kind": "bible",
+      "title": "Vulgata Clementina",
+      "consumers": {
+        "v2_builder": "vulgate",
+        "v3_builder": "vulgate"
+      },
+      "published_versions": {
+        "v2": "2.0.1",
+        "v3": "2.0.1"
+      },
+      "source_version": "2.0.1",
+      "language": "la",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/VulgClementine.zip",
+        "format": "rawzip",
+        "size_bytes": 2075201,
+        "sha256": "4871dd2b2ffbe1b8999c8f1f96e4f36d9efadc4a6174db0ee3b98b7c687b2904",
+        "descriptor": "mods.d/vulgclementine.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "VulgGlossa",
+      "kind": "commentary",
+      "title": "Glossa ordinaria, ed. Migne",
+      "consumers": {
+        "v1_study_builder": "vulgglossa"
+      },
+      "published_versions": {
+        "study_v1": "1.0.1"
+      },
+      "source_version": "1.0.1",
+      "language": "la",
+      "driver": "zCom",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/VulgGlossa.zip",
+        "format": "rawzip",
+        "size_bytes": 2148186,
+        "sha256": "f02564928b142885289b63caeec9776249ac9b0604c3f50a6323832753c743dc",
+        "descriptor": "mods.d/vulgglossa.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/vulgglossa/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "WEB",
+      "kind": "bible",
+      "title": "World English Bible",
+      "consumers": {
+        "v2_builder": "web",
+        "v3_builder": "web"
+      },
+      "published_versions": {
+        "v2": "3.1",
+        "v3": "3.1"
+      },
+      "source_version": "3.1",
+      "language": "en",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/win/WEB.zip",
+        "format": "win",
+        "size_bytes": 2441354,
+        "sha256": "9d98b8b2cf9439bc50f1ff3d1ca313d4e492a32ebd3ccb5e5656701977900e5a",
+        "descriptor": "newmods/web.conf"
+      },
+      "catalog": "CrossWire Attic",
+      "archive_descriptor_sha256": "f9ac38e66dbf9ac56ff1332e8ae83fc332454081ab1e9f5017d37e881e969c95",
+      "upstream_history": {
+        "History_3.1": [
+          "Corrected mis-converted tags (2012-01-25)"
+        ],
+        "History_3.0": [
+          "Updated to text as of 2012-01-11 (2012-01-18)"
+        ],
+        "History_1.8": [
+          "Updated to text as of 2007-08-26 (2008-04-21)"
+        ],
+        "History_1.7": [
+          "Updated to text as of 2007-04-20"
+        ],
+        "History_1.6": [
+          "Move to OSIS, updated to text as of 2006-01-05"
+        ],
+        "History_1.5": [
+          "Compressed the module"
+        ],
+        "History_1.4": [
+          "Replaces some more missing verses"
+        ],
+        "History_1.3": [
+          "Added some missing verses & fixed words in red"
+        ],
+        "History_1.2": [
+          "Fixed footnotes"
+        ],
+        "History_1.1": [
+          "Updated as of 04-13-2001"
+        ]
+      },
+      "verified_alternates": [
+        {
+          "download_url": "https://crosswire.org/ftpmirror/pub/sword/atticraw/packages/WEB.zip",
+          "format": "rawzip",
+          "size_bytes": 1744662,
+          "sha256": "8da1246ec76f2adc62471a91af10062f4265c3fad0bac2a5b21c14e7717fe45a",
+          "descriptor": "mods.d/web.conf",
+          "installed_file_count": 7
+        }
+      ]
+    },
+    {
+      "id": "WHNU",
+      "kind": "bible",
+      "title": "NT Westcott Hort UBS4 variants Parsed",
+      "consumers": {
+        "v2_builder": "westcotthort",
+        "v3_builder": "westcotthort"
+      },
+      "published_versions": {
+        "v2": "2.4.1",
+        "v3": "2.4.1"
+      },
+      "source_version": "2.4.1",
+      "language": "grc",
+      "driver": "zText",
+      "distribution_license": "Creative Commons: BY-NC-SA 4.0",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/WHNU.zip",
+        "format": "rawzip",
+        "size_bytes": 976348,
+        "sha256": "c7c39c65cd4a6d87e4945c093661c73a3ef0b9f0175b02754969fb725fcdae2d",
+        "descriptor": "mods.d/whnu.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "WLC",
+      "kind": "bible",
+      "title": "OT Westminster Leningrad Codex",
+      "consumers": {
+        "v2_builder": "codex",
+        "v3_builder": "codex"
+      },
+      "published_versions": {
+        "v2": "2.0",
+        "v3": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "hbo",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/WLC.zip",
+        "format": "rawzip",
+        "size_bytes": 1576220,
+        "sha256": "0fabf910b3a66c78d8ed3bffeef9082efa81aee18a09b7e916611a2a3fb7c55f",
+        "descriptor": "mods.d/wlc.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Webster",
+      "kind": "bible",
+      "title": "Webster's Bible",
+      "consumers": {
+        "v2_builder": "wb",
+        "v3_builder": "wb"
+      },
+      "published_versions": {
+        "v2": "1.2",
+        "v3": "1.2"
+      },
+      "source_version": "1.2",
+      "language": "en",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Webster.zip",
+        "format": "rawzip",
+        "size_bytes": 1481368,
+        "sha256": "57644076c5e060adee8dc2481e4cce26ad891464e4b2ef47bc7f688a0da87c3b",
+        "descriptor": "mods.d/webster.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Webster1806",
+      "kind": "dictionary",
+      "title": "Webster's 1806 A Compendious Dictionary of the English Language",
+      "consumers": {
+        "v1_study_builder": "webster1806"
+      },
+      "published_versions": {
+        "study_v1": "1.0"
+      },
+      "source_version": "1.0",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Webster1806.zip",
+        "format": "rawzip",
+        "size_bytes": 1953871,
+        "sha256": "ee0f5e17333586411ad8d329e617dba364bf1248dec00bd384fe4a2a675f7a33",
+        "descriptor": "mods.d/webster1806.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/webster1806/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Webster1913",
+      "kind": "dictionary",
+      "title": "Webster's 1913 Revised Unabridged Dictionary of the English Language",
+      "consumers": {
+        "v1_study_builder": "webster1913"
+      },
+      "published_versions": {
+        "study_v1": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "en",
+      "driver": "zLD",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Webster1913.zip",
+        "format": "rawzip",
+        "size_bytes": 19537950,
+        "sha256": "b0008eb2606c82bcfe78b615f6a168c851ecb17385d95438d989e2f346bee9a3",
+        "descriptor": "mods.d/webster1913.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://dictionaries.getbible.net/v1/webster1913/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Wesley",
+      "kind": "commentary",
+      "title": "John Wesley's Notes on the Bible",
+      "consumers": {
+        "v1_study_builder": "wesley"
+      },
+      "published_versions": {
+        "study_v1": "2.0"
+      },
+      "source_version": "2.0",
+      "language": "en",
+      "driver": "zCom4",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://crosswire.org/ftpmirror/pub/sword/packages/rawzip/Wesley.zip",
+        "format": "rawzip",
+        "size_bytes": 2843986,
+        "sha256": "c2af0c65f7da2019f711923808efeb487747baf2b3150147d7c990098bb3e9fb",
+        "descriptor": "mods.d/wesley.conf"
+      },
+      "publication_status": "built",
+      "published_metadata_url": "https://commentaries.getbible.net/v1/wesley/metadata.json",
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Weymouth",
+      "kind": "bible",
+      "title": "Weymouth NT",
+      "consumers": {
+        "v2_builder": "weymouth",
+        "v3_builder": "weymouth"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "en",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Weymouth.zip",
+        "format": "rawzip",
+        "size_bytes": 419212,
+        "sha256": "0903284f71d8ab640ef7847a9347c9543606d0d76306c3ffd098ab93e2b5c35d",
+        "descriptor": "mods.d/weymouth.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Wulfila",
+      "kind": "bible",
+      "title": "Gothic (Nehemiah NT Portions)",
+      "consumers": {
+        "v2_builder": "gothic",
+        "v3_builder": "gothic"
+      },
+      "published_versions": {
+        "v2": "1.0.1",
+        "v3": "1.0.1"
+      },
+      "source_version": "1.0.1",
+      "language": "got",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Wulfila.zip",
+        "format": "rawzip",
+        "size_bytes": 239022,
+        "sha256": "e4ef6dbe43d16273edf071d0ce7041ddd34ea031214adb03c000705541d4f3a1",
+        "descriptor": "mods.d/wulfila.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "Wycliffe",
+      "kind": "bible",
+      "title": "John Wycliffe Bible (c.1395)",
+      "consumers": {
+        "v2_builder": "wycliffe",
+        "v3_builder": "wycliffe"
+      },
+      "published_versions": {
+        "v2": "2.4.1",
+        "v3": "2.4.1"
+      },
+      "source_version": "2.4.1",
+      "language": "enm",
+      "driver": "zText",
+      "distribution_license": "Creative Commons: BY-SA 4.0",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Wycliffe.zip",
+        "format": "rawzip",
+        "size_bytes": 1724213,
+        "sha256": "d1ae806ee1c71a4b5ba6cd9c68681b7069151b5925b1f7b0e4f3b417f18f693c",
+        "descriptor": "mods.d/wycliffe.conf"
+      },
+      "catalog": "CrossWire"
+    },
+    {
+      "id": "YLT",
+      "kind": "bible",
+      "title": "Young's Literal Translation",
+      "consumers": {
+        "v2_builder": "ylt",
+        "v3_builder": "ylt"
+      },
+      "published_versions": {
+        "v2": "1.1",
+        "v3": "1.1"
+      },
+      "source_version": "1.1",
+      "language": "en",
+      "driver": "zText",
+      "distribution_license": "Public Domain",
+      "archive": {
+        "download_url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/YLT.zip",
+        "format": "rawzip",
+        "size_bytes": 1430869,
+        "sha256": "d29610d52efb1979e106dfc21337e8f331e5d421c20836a183ea8656684e0892",
+        "descriptor": "mods.d/ylt.conf"
+      },
+      "catalog": "CrossWire"
+    }
+  ],
+  "study_policy_skipped": [
+    {
+      "resource": "dictionaries",
+      "module": "2BabDict",
+      "reason": "license requires review: not declared"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "ChisStrongsGreek",
+      "reason": "license requires review: Copyrighted; Freely distributable"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "ChisStrongsHebrew",
+      "reason": "license requires review: Copyrighted; Freely distributable"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "ChitStrongsGreek",
+      "reason": "license requires review: Copyrighted; Freely distributable"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "ChitStrongsHebrew",
+      "reason": "license requires review: Copyrighted; Freely distributable"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "DBD",
+      "reason": "license requires review: Copyrighted; Permission to distribute granted to CrossWire"
+    },
+    {
+      "resource": "commentaries",
+      "module": "DutKingComments",
+      "reason": "license requires review: Copyrighted; Free non-commercial distribution"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "FVDPVietAnh",
+      "reason": "license requires review: GPL"
+    },
+    {
+      "resource": "commentaries",
+      "module": "Family",
+      "reason": "license requires review: not declared"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "FreBailly",
+      "reason": "license requires review: not declared"
+    },
+    {
+      "resource": "commentaries",
+      "module": "FreCJE",
+      "reason": "license requires review: Copyrighted; Permission to distribute granted to CrossWire"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "FreDAW",
+      "reason": "license requires review: Copyrighted; Permission granted to distribute non-commercially in SWORD format"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "FreGBM",
+      "reason": "license requires review: Copyrighted; Freely distributable"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "FreLitCal2025",
+      "reason": "license requires review: Copyrighted; Freely distributable"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "FreLitCal2026",
+      "reason": "license requires review: Copyrighted; Freely distributable"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "FrePackard",
+      "reason": "license requires review: Creative Commons: BY-SA 4.0"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "FreRobinson",
+      "reason": "license requires review: Creative Commons: BY-SA 4.0"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "FreStrongsGreek",
+      "reason": "license requires review: Copyrighted; Permission granted to distribute non-commercially in SWORD format"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "FreStrongsHebrew",
+      "reason": "license requires review: Copyrighted; Permission granted to distribute non-commercially in SWORD format"
+    },
+    {
+      "resource": "commentaries",
+      "module": "Geneva",
+      "reason": "license requires review: not declared"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "GerHfaLex2002",
+      "reason": "license requires review: Copyrighted"
+    },
+    {
+      "resource": "commentaries",
+      "module": "GerKingComments",
+      "reason": "license requires review: Copyrighted; Free non-commercial distribution"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "GerStrongsGreek",
+      "reason": "license requires review: Creative Commons: BY-NC-ND 4.0"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "GreekHebrew",
+      "reason": "license requires review: Copyrighted; Free non-commercial distribution"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "HebrewGreek",
+      "reason": "license requires review: Copyrighted; Free non-commercial distribution"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "ItaDizGreco",
+      "reason": "license requires review: Copyrighted; Permission to distribute granted to CrossWire"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "ItaNomiBibbia",
+      "reason": "license requires review: Copyrighted; Permission to distribute granted to CrossWire"
+    },
+    {
+      "resource": "commentaries",
+      "module": "KingComments",
+      "reason": "license requires review: Copyrighted; Free non-commercial distribution"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "MLStrong",
+      "reason": "license requires review: Creative Commons: BY-SA 4.0"
+    },
+    {
+      "resource": "commentaries",
+      "module": "NETnotesfree",
+      "reason": "explicit denial: The module license prohibits decomposition, reconstruction, and rehosting."
+    },
+    {
+      "resource": "dictionaries",
+      "module": "Packard",
+      "reason": "license requires review: Creative Commons: BY-SA 4.0"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "PorIBP",
+      "reason": "license requires review: Copyrighted; Permission to distribute granted to CrossWire"
+    },
+    {
+      "resource": "commentaries",
+      "module": "PorKingComments",
+      "reason": "license requires review: Copyrighted; Free non-commercial distribution"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "PorLitCal2020",
+      "reason": "license requires review: Copyrighted; Permission to distribute granted to CrossWire"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "PorLitCal2022",
+      "reason": "license requires review: Copyrighted; Permission to distribute granted to CrossWire"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "PorLitCal2023",
+      "reason": "license requires review: Copyrighted; Permission to distribute granted to CrossWire"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "PorLitCal2024",
+      "reason": "license requires review: Copyrighted; Permission to distribute granted to CrossWire"
+    },
+    {
+      "resource": "commentaries",
+      "module": "RWP",
+      "reason": "license requires review: Copyrighted; Free non-commercial distribution"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "Robinson",
+      "reason": "license requires review: Creative Commons: BY-SA 4.0"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "RusCARSADICT",
+      "reason": "license requires review: Copyrighted; Permission to distribute granted to CrossWire"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "RusCARSDict",
+      "reason": "license requires review: Copyrighted; Permission to distribute granted to CrossWire"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "RusCARSTDICT",
+      "reason": "license requires review: Copyrighted; Permission to distribute granted to CrossWire"
+    },
+    {
+      "resource": "commentaries",
+      "module": "SBLGNTApp",
+      "reason": "license requires review: Copyrighted; Free non-commercial distribution"
+    },
+    {
+      "resource": "commentaries",
+      "module": "VieLCCMNCT",
+      "reason": "license requires review: Copyrighted; Permission to distribute granted to CrossWire"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "VieRobinson",
+      "reason": "license requires review: Creative Commons: BY-SA 4.0"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "Webster1828",
+      "reason": "license requires review: Creative Commons: BY-SA 4.0"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "ZhEnglish",
+      "reason": "license requires review: See README file"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "ZhHanzi",
+      "reason": "license requires review: See README file"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "ZhPinyin",
+      "reason": "license requires review: See README file"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "br_en",
+      "reason": "license requires review: not declared"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "en_eu",
+      "reason": "license requires review: not declared"
+    },
+    {
+      "resource": "dictionaries",
+      "module": "la_en",
+      "reason": "license requires review: not declared"
+    }
+  ],
+  "public_study_catalog_generated_at": "2026-11-01T12:29:40Z",
+  "public_study_comparison": "The public November catalogs and December repository output have the same 30 commentary and 27 dictionary IDs. Publication status and policy skips here are from the December repository report."
+}
