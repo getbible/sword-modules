@@ -53,6 +53,14 @@ class PackageFixture(BaseHTTPRequestHandler):
                 rows = [{"id": ident, "name": k[0], "version": k[1], "type": "generic"}
                         for k, ident in server.versions.items() if k[0] == STATE_PACKAGE]
                 return self.reply(200, rows[page-1:page])  # Intentionally clamped to one per page.
+            if len(parts) == 7:
+                key = tuple(parts[5:])
+                if key not in server.versions:
+                    return self.reply(404)
+                owner = {"login": server.owner_login}
+                if server.package_visibility:
+                    owner["visibility"] = server.visibility
+                return self.reply(200, {"name": key[0], "version": key[1], "type": "generic", "owner": owner})
             if len(parts) == 8 and parts[-1] == "files":
                 key = tuple(parts[5:7])
                 if key not in server.versions:
@@ -122,6 +130,8 @@ class PrivateRegistryTests(unittest.TestCase):
         self.server.public_files = False
         self.server.visibility = "private"
         self.server.org_scope = True
+        self.server.package_visibility = True
+        self.server.owner_login = "crosswire"
         self.server.metadata_denied = False
         self.server.redirect_anon = False
         self.server.ambiguous_put = False
@@ -158,6 +168,22 @@ class PrivateRegistryTests(unittest.TestCase):
         self.server.org_scope = False
         self.client.check_private()
         self.assertIsNone(self.client.load_latest_state())
+
+    def test_package_only_scope_requires_exact_private_owner_visibility(self):
+        self.server.org_scope = False
+        for login, visibility, exposed in [
+            ("otherorg", "private", True), ("crosswire", "limited", True),
+            ("crosswire", "public", True), ("crosswire", "private", False),
+        ]:
+            with self.subTest(login=login, visibility=visibility, exposed=exposed):
+                self.server.owner_login = login
+                self.server.visibility = visibility
+                self.server.package_visibility = exposed
+                with self.assertRaisesRegex(RegistryError, "read:organization"):
+                    self.client.check_private()
+                self.assertEqual(set(self.server.versions), {(STATE_PACKAGE, "privacy-probe")})
+                with self.assertRaisesRegex(RegistryError, "access check first"):
+                    self.client.save_state({}, "unverified")
 
     def test_private_preflight_refuses_public_owner_before_writing(self):
         self.server.visibility = "public"

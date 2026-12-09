@@ -123,8 +123,9 @@ class Registry:
             if str(name).lower() != OWNER or organization.get("visibility") != "private":
                 raise RegistryError("the crosswire organization's visibility must be private")
         elif status in (401, 403, 404):
-            # A package-only token can lack read:organization. Establish the private
-            # boundary using the hidden organization and an authenticated-only artifact.
+            # Package-scoped tokens may lack read:organization. Anonymous denial
+            # rules out a public org, but a limited org also hides from guests.
+            # Confirm the probe package's authoritative owner visibility below.
             anonymous_org, _ = self._get(org, authenticated=False)
             if anonymous_org not in (401, 403, 404):
                 raise RegistryError("cannot confirm the crosswire organization is private")
@@ -136,6 +137,16 @@ class Registry:
             path = Path(temporary) / PROBE_NAME
             path.write_bytes(PROBE_BYTES)
             self._put_verified(STATE_PACKAGE, PROBE_VERSION, PROBE_NAME, path, digest, len(PROBE_BYTES))
+
+        if status != 200:
+            metadata_status, body = self._get(f"/api/v1/packages/{OWNER}/generic/{STATE_PACKAGE}/{PROBE_VERSION}")
+            package = json.loads(body) if metadata_status == 200 else {}
+            owner = package.get("owner") or {}
+            if (str(owner.get("login", "")).lower() != OWNER or owner.get("visibility") != "private"
+                    or package.get("name") != STATE_PACKAGE or package.get("version") != PROBE_VERSION
+                    or package.get("type") != "generic"):
+                raise RegistryError("cannot verify private crosswire owner visibility from registry metadata; "
+                                    "confirm the organization is private and grant read:organization and write:package")
 
         route = self._payload(STATE_PACKAGE, PROBE_VERSION, PROBE_NAME)
         authorized, data = self._get(route)

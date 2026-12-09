@@ -104,11 +104,25 @@ class BackupTests(unittest.TestCase):
     def test_same_cycle_retries_only_failed_inputs(self):
         with patch.object(backup, "acquire", side_effect=OSError("unavailable")):
             self.assertEqual(self.sync("1"), "incomplete")
-        with patch.object(backup, "acquire", self.acquire) as acquire:
+        with patch.object(backup, "acquire", self.acquire):
             self.assertEqual(self.sync("1"), "complete")
             self.sync("1")
             self.assertEqual(self.gets, 1)
             self.assertEqual(self.store.state["counts"], {"archived":1})
+
+    def test_continuation_resumes_past_verified_items(self):
+        items = {k: {**self.item, "key": k} for k in ("a", "b")}
+        # A single worker takes the first item before the deadline, then stops.
+        with patch.object(backup, "acquire", self.acquire), patch.object(
+                backup.time, "monotonic", side_effect=[0, 0, 2, 2]):
+            status = backup.run_backup(self.store, items, [], "cycle", 1, 1)
+        self.assertEqual(status, "in-progress")
+        self.assertIsNone(self.store.state["last_complete"])
+        self.assertEqual(set(self.store.state["records"]), {"a"})
+        with patch.object(backup, "acquire", self.acquire):
+            self.assertEqual(self.sync("cycle", items=items), "complete")
+        self.assertEqual(self.gets, 2)
+        self.assertEqual(set(self.store.state["records"]), {"a", "b"})
 
     def test_archive_identity_controls_package_and_version(self):
         self.actual_module = "Actual"

@@ -281,6 +281,46 @@ class Discovery:
         if not count:
             raise ValueError(f"{module} has no files at {directory}")
 
+    def unclaimed_data(self, root, origin, descriptors):
+        """Walk installed SWORD trees, pruning module directories covered by their own records."""
+        known = set()
+        for rows in descriptors.values():
+            for row in rows:
+                path = (row["data_path"] or "").removeprefix("./")
+                if path.startswith("modules/"):
+                    known.add(path if path.endswith("/") else str(PurePosixPath(path).parent) + "/")
+
+        pending = [("modules/", None)]
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            while pending:
+                next_level = []
+                batch = [(path, group, pool.submit(self.listing, root + quote(path)))
+                         for path, group in pending]
+                for path, group, future in batch:
+                    links = self.attempt(root + quote(path), future.result)
+                    if links is None:
+                        continue
+                    if group is None and len(PurePosixPath(path).parts) >= 4:
+                        if not any(entry.startswith(path) for entry in known):
+                            group = path
+                    files = [link for link in links.values() if not link.directory]
+                    if files:
+                        package = package_name(origin, "loose-" + (group or path).rstrip("/"))
+                        claims = self.attempt(root + quote(path), advertised_digests, links, self.read, default={})
+                        for link in files:
+                            self.add(origin, "uncatalogued/" + path.rstrip("/"), link,
+                                     kind="uncatalogued-module-file", package=package,
+                                     install_path=path + link.name, **claims.get(link.name, {}))
+                    for link in links.values():
+                        directory = path + link.name + "/"
+                        if not link.directory or directory in known:
+                            continue
+                        if len(PurePosixPath(directory).parts) > 32:
+                            self.errors.append(f"{link.url}: unusually deep installed tree")
+                        else:
+                            next_level.append((directory, group))
+                pending = next_level
+
     def repository(self, root, layouts):
         origin = origin_name(root)
         listing = self.attempt(root, self.listing, root, default={})
@@ -292,18 +332,23 @@ class Discovery:
         if "mods.d.tar.gz" in listing:
             url = listing["mods.d.tar.gz"].url
             info = self.attempt(url, lambda: read_catalog(self.read(url)), default={})
-        elif "mods.d" in listing:
+        if "mods.d" in listing:
             directory = listing["mods.d"].url
-            configs = self.listing(directory)
+            configs = self.attempt(directory, self.listing, directory, default={})
+            covered = {row["path"] for rows in info.values() for row in rows}
             rows = []
             for name, link in configs.items():
-                if name.lower().endswith(".conf") and not link.directory:
-                    self.add(origin, "metadata/mods.d", link, kind="metadata", package=f"{origin}-repository")
+                path = "mods.d/" + name
+                if link.directory or path in covered:
+                    continue
+                self.add(origin, "metadata/mods.d", link, kind="metadata", package=f"{origin}-repository")
+                if name.lower().endswith(".conf"):
                     data = self.attempt(link.url, self.read, link.url)
                     if data is not None:
-                        rows.append(("mods.d/" + name, data))
-            info = catalog_members(rows)
-        elif not layouts:
+                        rows.append((path, data))
+            for module, added in catalog_members(rows).items():
+                info.setdefault(module, []).extend(added)
+        if not ("mods.d" in listing or "mods.d.tar.gz" in listing or layouts):
             self.errors.append(f"{root}: no module catalog or package listing")
         if "locales.d" in listing:
             url = listing["locales.d"].url
@@ -328,6 +373,8 @@ class Discovery:
         for module in sorted(set(info) - available):
             for descriptor in info[module]:
                 self.attempt(root + module, self.loose_module, root, origin, module, descriptor)
+        if "modules" in listing:
+            self.unclaimed_data(root, origin, info)
 
     def run(self):
         roots = self.attempt(MASTER, lambda: source_roots(self.read(MASTER)), default=set())

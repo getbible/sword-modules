@@ -77,6 +77,11 @@ class CatalogTests(unittest.TestCase):
             package + "win/": listing("KJV.zip"),
             staged: listing("mods.d.tar.gz", "modules/"),
             staged + "mods.d.tar.gz": configs({"old.conf": loose}),
+            staged + "modules/": listing("lexdict/", "texts/"),
+            staged + "modules/lexdict/": listing("old/"),
+            staged + "modules/texts/": listing("ztext/"),
+            staged + "modules/texts/ztext/": listing("uncatalogued/"),
+            staged + "modules/texts/ztext/uncatalogued/": listing("ot.bzs"),
             staged + "modules/lexdict/old/": listing("old.idx", "old.dat"),
         }
         items, errors = discover(inputs.__getitem__)
@@ -97,6 +102,10 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(orphan["kind"], "module-file")
         self.assertEqual(orphan["version"], "6.5")
         self.assertEqual(by_url[staged + "mods.d/old.conf"]["package"], orphan["package"])
+        extra = by_url[staged + "modules/texts/ztext/uncatalogued/ot.bzs"]
+        self.assertEqual(extra["kind"], "uncatalogued-module-file")
+        self.assertEqual(extra["install_path"], "modules/texts/ztext/uncatalogued/ot.bzs")
+        self.assertIsNone(extra["version"])
 
     def test_failed_root_still_returns_available_catalog_and_archives(self):
         good = SWORD + "raw/"
