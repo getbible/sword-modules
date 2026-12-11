@@ -66,7 +66,7 @@ def publish(registry, record, path):
                 raise
         except RegistryError as exc:
             # Some proxies close a large request before returning a response.
-            if size <= PART_SIZE or exc.status not in (0, 413, 502, 504):
+            if size <= PART_SIZE or exc.status not in (0, 413, 502, 504, 520, 522, 524):
                 raise
             put_parts(registry, *args, path, digest, size)
             record["manifest"] = manifest_name(filename, digest)

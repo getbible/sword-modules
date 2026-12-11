@@ -108,6 +108,9 @@ class CatalogTests(unittest.TestCase):
         by_url = {i["url"]: i for i in items}
         kjv = by_url[package + "rawzip/KJV.zip"]
         self.assertEqual(kjv["version"], "3.1")
+        self.assertEqual(kjv["package"], "kjv")
+        self.assertEqual(by_url[raw + "mods.d.tar.gz"]["package"], "repository")
+        self.assertFalse(any(item["package"].startswith("crosswire-") for item in items))
         self.assertEqual(kjv["filename"], "KJV.zip")
         self.assertEqual(kjv["checksum_url"], package + "rawzip/KJV.zip.sha256")
         for variant in ("win/", "rawzip/archive/"):
@@ -119,6 +122,7 @@ class CatalogTests(unittest.TestCase):
         orphan = by_url[staged + "modules/lexdict/old/old.idx"]
         self.assertEqual(orphan["install_path"], "modules/lexdict/old/old.idx")
         self.assertEqual(orphan["kind"], "module-file")
+        self.assertEqual(orphan["package"], "old")
         self.assertEqual(orphan["version"], "6.5")
         self.assertEqual(by_url[staged + "mods.d/old.conf"]["package"], orphan["package"])
         extra = by_url[staged + "modules/texts/ztext/uncatalogued/ot.bzs"]

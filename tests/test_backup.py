@@ -176,7 +176,7 @@ class BackupTests(unittest.TestCase):
 
     def test_all_releases_and_changed_text_stay_in_one_package(self):
         from mirror_catalogs import package_name
-        self.item.update(package=package_name("crosswire", "SloKJV"), module="SloKJV", filename="SloKJV.zip")
+        self.item.update(package=package_name("SloKJV"), module="SloKJV", filename="SloKJV.zip")
         with patch.object(backup, "acquire", self.acquire):
             for cycle, version, content, module in [
                 ("a", "24.0", b"one", "SloKJV"), ("b", "25.0", b"two", "SloKJV"),
@@ -185,6 +185,6 @@ class BackupTests(unittest.TestCase):
                 self.item["version"] = self.actual_version = version
                 self.body, self.actual_module = content, module
                 self.assertEqual(self.sync(cycle), "complete")
-        self.assertEqual({key[0] for key in self.store.files}, {"crosswire-slokjv"})
+        self.assertEqual({key[0] for key in self.store.files}, {"slokjv"})
         self.assertEqual(len(self.store.files), 4)
-        self.assertEqual(package_name("crosswire", "SLOKJV"), "crosswire-slokjv")
+        self.assertEqual(package_name("SLOKJV"), "slokjv")

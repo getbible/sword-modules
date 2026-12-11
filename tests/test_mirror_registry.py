@@ -61,7 +61,7 @@ class PackageFixture(BaseHTTPRequestHandler):
         self.server.upload_count += 1
         if self.server.ambiguous_put:
             self.server.ambiguous_put = False
-            return self.reply(503)
+            return self.reply(520)
         return self.reply(201)
 
 

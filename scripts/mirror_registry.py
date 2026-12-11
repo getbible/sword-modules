@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 
-TRANSIENT = {0, 408, 425, 429, 500, 502, 503, 504}
+TRANSIENT = {0, 408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524}
 
 
 class RegistryError(RuntimeError):
