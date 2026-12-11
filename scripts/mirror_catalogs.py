@@ -129,9 +129,12 @@ def component(value):
                    for byte in value.encode("utf-8"))
 
 
-def package_name(origin, module):
-    label = re.sub("[^a-z0-9._-]+", "-", module.lower()).strip("-._") or "module"
-    return f"{origin}-{label}"
+def package_name(module):
+    return re.sub("[^a-z0-9._-]+", "-", module.lower()).strip("-._") or "module"
+
+
+def repository_package(origin):
+    return "repository" if origin == "crosswire" else origin.removeprefix("crosswire-") + "-repository"
 
 
 def origin_name(root):
@@ -215,7 +218,7 @@ class Discovery:
         self.items[key] = {
             "key": key, "url": link.url, "origin": origin, "variant": variant,
             "kind": kind, "module": module, "version": version,
-            "package": package or package_name(origin, module), "filename": filename,
+            "package": package or package_name(module), "filename": filename,
             "upstream_filename": link.name, **meta,
         }
         if link.listed_bytes is not None:
@@ -230,7 +233,7 @@ class Discovery:
                              origin, descriptors, available)
                 continue
             if not name.lower().endswith(".zip"):
-                self.add(origin, variant, link, kind="metadata", package=f"{origin}-repository", **claims.get(name, {}))
+                self.add(origin, variant, link, kind="metadata", package=repository_package(origin), **claims.get(name, {}))
                 continue
             module = name[:-4]
             declarations = descriptors.get(module, [])
@@ -301,7 +304,7 @@ class Discovery:
                             group = path
                     files = [link for link in links.values() if not link.directory]
                     if files:
-                        package = package_name(origin, "loose-" + (group or path).rstrip("/"))
+                        package = package_name("loose-" + (group or path).rstrip("/"))
                         claims = self.attempt(root + quote(path), advertised_digests, links, self.read, default={})
                         for link in files:
                             self.add(origin, "uncatalogued/" + path.rstrip("/"), link,
@@ -328,7 +331,7 @@ class Discovery:
         for name, link in listing.items():
             if not link.directory and not name.lower().endswith(".zip"):
                 self.add(origin, "metadata", link, kind="catalog" if name.startswith("mods.d.tar.gz") else "metadata",
-                         package=f"{origin}-repository")
+                         package=repository_package(origin))
         if "mods.d.tar.gz" in listing:
             url = listing["mods.d.tar.gz"].url
             info = self.attempt(url, lambda: read_catalog(self.read(url)), default={})
@@ -341,7 +344,7 @@ class Discovery:
                 path = "mods.d/" + name
                 if link.directory or path in covered:
                     continue
-                self.add(origin, "metadata/mods.d", link, kind="metadata", package=f"{origin}-repository")
+                self.add(origin, "metadata/mods.d", link, kind="metadata", package=repository_package(origin))
                 if name.lower().endswith(".conf"):
                     data = self.attempt(link.url, self.read, link.url)
                     if data is not None:
@@ -352,7 +355,7 @@ class Discovery:
             self.errors.append(f"{root}: no module catalog or package listing")
         if "locales.d" in listing:
             url = listing["locales.d"].url
-            self.attempt(url, self.loose_tree, url, "metadata", origin, None, None, "locales.d/", f"{origin}-repository")
+            self.attempt(url, self.loose_tree, url, "metadata", origin, None, None, "locales.d/", repository_package(origin))
 
         available = set()
         paths = dict(layouts)
