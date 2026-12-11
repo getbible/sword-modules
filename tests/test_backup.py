@@ -4,6 +4,7 @@ import hashlib
 import sys
 import time
 import unittest
+from urllib.error import HTTPError
 from pathlib import Path
 from unittest.mock import patch
 
@@ -188,3 +189,29 @@ class BackupTests(unittest.TestCase):
         self.assertEqual({key[0] for key in self.store.files}, {"slokjv"})
         self.assertEqual(len(self.store.files), 4)
         self.assertEqual(package_name("SLOKJV"), "slokjv")
+
+    def test_unavailable_archive_uses_installation_and_retries_zip(self):
+        self.item["installation"] = {"root": "https://example.org/raw/"}
+        config = {**self.item, "key": "conf", "kind": "module-file", "filename": "test.conf",
+                  "url": "https://example.org/raw/mods.d/test.conf", "install_path": "mods.d/test.conf"}
+        data = {**config, "key": "data", "filename": "ot.bzz", "url": "https://example.org/raw/modules/ot.bzz",
+                "install_path": "modules/ot.bzz"}
+        missing_data = True
+
+        def restricted(item, previous, directory):
+            if item["kind"] == "module" or (missing_data and item["key"] == "data"):
+                raise HTTPError(item["url"], 403, "Forbidden", {}, None)
+            return self.acquire(item, previous, directory)
+
+        with patch.object(backup, "installed_files", return_value={"conf": config, "data": data}), \
+                patch.object(backup, "acquire", restricted):
+            self.assertEqual(self.sync("1"), "incomplete")
+            missing_data = False
+            self.assertEqual(self.sync("1"), "complete")
+            self.assertEqual(self.store.state["discovered"], 2)
+            self.assertEqual(self.store.state["records"]["data"]["install_path"], "modules/ot.bzz")
+            self.assertEqual(self.store.state["unavailable_archives"][self.item["key"]]["files"], ["conf", "data"])
+        with patch.object(backup, "acquire", self.acquire):
+            self.assertEqual(self.sync("2"), "complete")
+            self.assertEqual(self.store.state["unavailable_archives"], {})
+            self.assertIn(("main-test", "1.2.1", "Test.zip"), self.store.files)

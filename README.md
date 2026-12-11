@@ -36,6 +36,6 @@ curl -fS -u "$VDM_PACKAGES_USER:$VDM_PACKAGES_TOKEN" \
   -o "$filename" && printf '%s  %s\n' "$sha256" "$filename" | sha256sum -c -
 ```
 
-If the registry rejects a large upload, the same package version contains numbered 64 MiB pieces and a `.parts.json` manifest. Download those files, concatenate the pieces in manifest order and check the whole-file SHA-256. Loose module files have an `install_path` for reconstructing their SWORD directories. Zero-byte files and empty module ZIPs are marked as placeholders with their exact bytes encoded in `empty_base64`.
+If the registry rejects a large upload, the same package version contains numbered 64 MiB pieces and a `.parts.json` manifest. Download those files, concatenate the pieces in manifest order and check the whole-file SHA-256. When a listed ZIP is unavailable, the builder tries the corresponding installed module. The catalog lists the ZIP under `unavailable_archives` and links to the original configuration and data files. Restore each file to its `install_path` under your SWORD directory. The next run retries the ZIP. Zero-byte files and empty module ZIPs are marked as placeholders with their exact bytes encoded in `empty_base64`.
 
 The workflow reuses the previous catalog to speed up transfers. If it is missing, the builder compares downloads directly with registry checksums. A failed source is reported after the other sources have been processed. Keep a copy of the recovery catalog alongside your regular registry backups.

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from mirror_catalogs import MASTER, PUB, SWORD, advertised_digests, discover, parse_listing, source_roots
+from mirror_catalogs import MASTER, PUB, SWORD, advertised_digests, discover, installed_files, parse_listing, source_roots
 
 
 def listing(*names):
@@ -42,6 +42,21 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(payload["module"], "Eusebian_vs")
         self.assertEqual(payload["version"], "1.1")
         self.assertEqual(payload["origin"], "crosswire-sword-raw-tmp")
+
+    def test_installation_for_unavailable_zip(self):
+        root = SWORD + "betaraw/"
+        directory = "modules/texts/ztext/yst/"
+        conf = "[YST]\nVersion=1.0\nDataPath=./" + directory + "\n"
+        inputs = {MASTER: b"[Repos]\n", PUB: listing("sword/"), SWORD: listing("betaraw/"),
+                  root: listing("mods.d.tar.gz", "modules/", "packages/"),
+                  root + "mods.d.tar.gz": configs({"yst.conf": conf}), root + "packages/": listing("YST.zip"),
+                  root + "modules/": listing(), root + directory: listing("ot.bzz", "nt.bzz")}
+        items, errors = discover(inputs.__getitem__)
+        self.assertFalse(errors)
+        archive = next(item for item in items if item["filename"] == "YST.zip")
+        files = installed_files(archive, inputs.__getitem__).values()
+        self.assertEqual({f["install_path"] for f in files}, {"mods.d/yst.conf", directory+"ot.bzz", directory+"nt.bzz"})
+        self.assertEqual({(f["package"], f["version"]) for f in files}, {("yst", "1.0")})
 
     def test_shared_datapath_is_kept_for_both_modules(self):
         module_root = SWORD + "historicraw/"
