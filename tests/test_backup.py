@@ -215,3 +215,41 @@ class BackupTests(unittest.TestCase):
             self.assertEqual(self.sync("2"), "complete")
             self.assertEqual(self.store.state["unavailable_archives"], {})
             self.assertIn(("main-test", "1.2.1", "Test.zip"), self.store.files)
+
+    def test_backup_times_survive_rechecks_new_versions_and_rollback(self):
+        def run_at(cycle):
+            with patch.object(backup, "now", return_value=f"2026-12-{cycle:02d}T00:00:00+00:00"):
+                self.assertEqual(self.sync(str(cycle)), "complete")
+            return self.store.state["records"][self.item["key"]]
+
+        with patch.object(backup, "acquire", self.acquire):
+            first = run_at(1)
+            second = run_at(2)
+            self.assertEqual(first["backed_up_at"], second["backed_up_at"])
+            self.assertEqual(first["first_verified_at"], second["first_verified_at"])
+            self.assertNotEqual(first["last_verified_at"], second["last_verified_at"])
+            self.actual_version = self.item["version"] = "2.0"
+            self.body = b"updated"
+            new = run_at(3)
+            self.assertEqual(new["previous_backups"][0]["backed_up_at"], first["backed_up_at"])
+            self.assertNotEqual(new["backed_up_at"], first["backed_up_at"])
+            self.actual_version = self.item["version"] = "1.2.1"
+            self.body = b"original bytes"
+            restored = run_at(4)
+            self.assertEqual(restored["backed_up_at"], first["backed_up_at"])
+            self.assertEqual(restored["previous_backups"][0]["registry_version"], "2.0")
+
+    def test_migrate_catalog_without_inventing_old_upload_dates(self):
+        with patch.object(backup, "acquire", self.acquire):
+            self.sync("1")
+            saved = self.store.state
+            previous = saved["records"][self.item["key"]]
+            for field in ("backed_up_at", "first_verified_at", "last_verified_at", "checked_at"):
+                previous.pop(field)
+            saved["updated_at"] = "2026-01-01T00:00:00+00:00"
+            self.store.path.write_text(json.dumps(saved))
+            self.sync("2")
+            current = self.store.state["records"][self.item["key"]]
+            self.assertIsNone(current["backed_up_at"])
+            self.assertEqual(current["first_verified_at"], saved["updated_at"])
+            self.assertNotEqual(current["last_verified_at"], current["first_verified_at"])
