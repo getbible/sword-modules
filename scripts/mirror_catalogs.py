@@ -2,7 +2,6 @@
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from hashlib import sha256
 from html.parser import HTMLParser
 from http.client import HTTPException
 from io import BytesIO
@@ -132,10 +131,7 @@ def component(value):
 
 def package_name(origin, module):
     label = re.sub("[^a-z0-9._-]+", "-", module.lower()).strip("-._") or "module"
-    # Registries fold case. Preserve an immutable identity even when a differently
-    # cased upstream ID is introduced after this module was first archived.
-    suffix = sha256(module.encode()).hexdigest()[:10]
-    return f"{origin}-{label[:100]}-{suffix}"
+    return f"{origin}-{label}"
 
 
 def origin_name(root):
