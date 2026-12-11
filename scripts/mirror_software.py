@@ -1,11 +1,3 @@
-"""Discover the SWORD project's release archives on CrossWire's own distribution server.
-
-Source releases, patches, frontends, utilities, SDK dependencies and installation
-media are kept with their notices and original checksum or signature companions.
-The ISO's browsable copy and expanded source trees covered by an upstream archive
-are redundant. Module repositories are handled separately by mirror_catalogs.
-"""
-
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPException

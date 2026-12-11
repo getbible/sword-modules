@@ -25,7 +25,7 @@ TIMEOUT = 90
 SHA256 = re.compile(r"[a-fA-F0-9]{64}")
 STRONG_ETAG = re.compile(r'"[\x21\x23-\x7e\x80-\xff]*"')
 DEFAULT_HEADERS = {
-    "User-Agent": "GetBible-SWORD-Backup/1",
+    "User-Agent": "SWORD-Backup/1",
     "Accept-Encoding": "identity",
     "Want-Repr-Digest": "sha-256=10",
 }
