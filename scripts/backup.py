@@ -140,9 +140,39 @@ def load_catalog(path, cycle):
             raise ValueError("invalid catalog")
     except (OSError, ValueError):
         catalog = {"records": {}}
+    # Older catalogs recorded the confirmation time for the run as a whole.
+    for record in catalog["records"].values():
+        if record.get("status") == "archived" and record.get("checked_cycle") == catalog.get("cycle"):
+            record.setdefault("first_verified_at", catalog.get("updated_at"))
+            record.setdefault("last_verified_at", catalog.get("updated_at"))
+            record.setdefault("backed_up_at", None)
     if catalog.get("cycle") != cycle:
         catalog.update(cycle=cycle, failures={}, counts={})
     return catalog
+
+
+def record_backup(record, previous, status):
+    stamp = now()
+    record["checked_at"] = stamp
+    history = list(previous.get("previous_backups", []))
+    identity = ("package", "registry_version", "filename", "sha256")
+    same = all(previous.get(field) == record.get(field) for field in identity)
+    if previous.get("status") == "archived" and not same:
+        fields = identity + ("size", "manifest", "backed_up_at", "first_verified_at", "last_verified_at")
+        history.append({field: previous[field] for field in fields if field in previous})
+    if record["status"] == "archived":
+        prior = previous if same else {}
+        for index, entry in enumerate(history):
+            if all(entry.get(field) == record.get(field) for field in identity):
+                prior = history.pop(index)
+                break
+        record["backed_up_at"] = stamp if status == "archived" else prior.get("backed_up_at")
+        record["first_verified_at"] = prior.get("first_verified_at") or stamp
+        record["last_verified_at"] = stamp
+    if history:
+        record["previous_backups"] = history
+    else:
+        record.pop("previous_backups", None)
 
 
 def save_catalog(path, catalog):
@@ -157,6 +187,7 @@ def run_backup(registry, items, errors, cycle, workers, deadline, path):
     state = load_catalog(path, cycle)
     records, failures = state["records"], state["failures"]
     totals = Counter(state["counts"])
+    state["status"] = "in-progress"
     state["discovery_errors"] = errors
     state["discovered"] = len(items)
     state["unavailable_archives"] = {}
@@ -170,6 +201,17 @@ def run_backup(registry, items, errors, cycle, workers, deadline, path):
     completed = 0
     inflight = {}
     pos = 0
+    written = False
+
+    def checkpoint():
+        nonlocal written
+        state["counts"] = dict(totals)
+        save_catalog(path, state)
+        if not written and os.getenv("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+                print("catalog_written=true", file=stream)
+        written = True
+
     with ThreadPoolExecutor(max_workers=workers) as pool:
         while inflight or pos < len(todo):
             while pos < len(todo) and len(inflight) < workers and time.monotonic() < deadline:
@@ -207,26 +249,25 @@ def run_backup(registry, items, errors, cycle, workers, deadline, path):
                         print(f"Backup failed for {key}: {failures[key]}", file=sys.stderr, flush=True)
                 else:
                     failures.pop(key, None)
+                    record_backup(record, records.get(key, {}), status)
                     record["checked_cycle"] = cycle
                     records[key] = record
                     totals[status] += 1
                 completed += 1
             if completed % 50 < len(done):
-                state["counts"] = dict(totals)
-                save_catalog(path, state)
+                checkpoint()
                 print(f"Processed {completed}/{len(todo)}. New {totals['archived']}. Errors {len(failures)}.", flush=True)
     if not errors:
         state["absent_from_catalogs"] = sorted(records.keys() - items.keys())
         for key in set(failures) - items.keys():
             del failures[key]
-    state["counts"] = dict(totals)
     state["discovered"] = len(items) - len(state["unavailable_archives"])
     pending = any(key not in failures for key in todo[pos:])
     status = "in-progress" if pending else "incomplete" if errors or failures else "complete"
     state["status"] = status
     if status == "complete":
         state["last_complete"] = now()
-    save_catalog(path, state)
+    checkpoint()
     print(f"Backup {status}. Discovered {state['discovered']}. Archived {totals['archived']}. "
           f"Unchanged {totals['unchanged']}. Empty placeholders {totals['placeholder']}. "
           f"Source errors {len(errors)}. File errors {len(failures)}.", flush=True)
@@ -261,8 +302,7 @@ def main():
     if args.list:
         print(f"Discovered {len(items)} inputs. Source errors: {len(errors)}.")
         return int(bool(errors))
-    destination = os.environ["VDM_PACKAGES_URL"].rstrip("/") + "/" + os.environ["VDM_PACKAGES_OWNER"]
-    cycle = (os.environ.get("BACKUP_CYCLE") or uuid.uuid4().hex) + "-" + hashlib.sha256(destination.encode()).hexdigest()[:16]
+    cycle = os.environ.get("BACKUP_CYCLE") or uuid.uuid4().hex
     status = run_backup(registry, items, errors, cycle, args.workers, deadline, args.catalog)
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
