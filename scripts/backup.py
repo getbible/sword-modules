@@ -14,8 +14,9 @@ from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.error import HTTPError
 
-from mirror_catalogs import discover
+from mirror_catalogs import discover, installed_files
 from mirror_registry import Registry, RegistryConflict, RegistryError
 from mirror_parts import PART_SIZE, manifest_name, parts_present, put_parts
 from mirror_software import discover_software
@@ -89,6 +90,7 @@ def process_item(item, previous, registry):
             result = acquire(item, None, directory)
 
         record = dict(item)
+        record.pop("installation", None)
         embedded = result.get("upstream_version")
         record.update(sha256=result["sha256"], size=result["size"], validators=result["validators"],
                       embedded_version=embedded, upstream_version=embedded or item.get("version"))
@@ -157,6 +159,7 @@ def run_backup(registry, items, errors, cycle, workers, deadline, path):
     totals = Counter(state["counts"])
     state["discovery_errors"] = errors
     state["discovered"] = len(items)
+    state["unavailable_archives"] = {}
     # Re-runs in the same cycle may repair previously failed items. Leave failures in
     # the queue after untouched work so a persistent upstream error cannot starve it.
     todo = [key for key in sorted(items) if records.get(key, {}).get("checked_cycle") != cycle
@@ -182,7 +185,26 @@ def run_backup(registry, items, errors, cycle, workers, deadline, path):
                     record, status = task.result()
                 except Exception as exc:
                     failures[key] = str(exc)
-                    print(f"Backup failed for {key}: {exc}", file=sys.stderr, flush=True)
+                    item = items[key]
+                    if (item["kind"] == "module" and item.get("installation")
+                            and isinstance(exc, HTTPError) and exc.code in (403, 404, 410)):
+                        try:
+                            files = installed_files(item)
+                        except Exception as error:
+                            failures[key] += f", installed files unavailable: {error}"
+                        else:
+                            state["unavailable_archives"][key] = {
+                                "url": item["url"], "http_status": exc.code, "files": sorted(files),
+                            }
+                            print(f"{key} returned HTTP {exc.code}. Backing up {len(files)} installed files.", flush=True)
+                            failures.pop(key)
+                            for file_key, source in files.items():
+                                if file_key not in items:
+                                    items[file_key] = source
+                                    if records.get(file_key, {}).get("checked_cycle") != cycle:
+                                        todo.append(file_key)
+                    if key in failures:
+                        print(f"Backup failed for {key}: {failures[key]}", file=sys.stderr, flush=True)
                 else:
                     failures.pop(key, None)
                     record["checked_cycle"] = cycle
@@ -198,13 +220,14 @@ def run_backup(registry, items, errors, cycle, workers, deadline, path):
         for key in set(failures) - items.keys():
             del failures[key]
     state["counts"] = dict(totals)
+    state["discovered"] = len(items) - len(state["unavailable_archives"])
     pending = any(key not in failures for key in todo[pos:])
     status = "in-progress" if pending else "incomplete" if errors or failures else "complete"
     state["status"] = status
     if status == "complete":
         state["last_complete"] = now()
     save_catalog(path, state)
-    print(f"Backup {status}. Discovered {len(items)}. Archived {totals['archived']}. "
+    print(f"Backup {status}. Discovered {state['discovered']}. Archived {totals['archived']}. "
           f"Unchanged {totals['unchanged']}. Empty placeholders {totals['placeholder']}. "
           f"Source errors {len(errors)}. File errors {len(failures)}.", flush=True)
     if pending and completed == 0:

@@ -373,6 +373,10 @@ class Discovery:
                         available.add(module)
         for variant, base in paths.items():
             self.attempt(base, self.archive_tree, base, variant, origin, info, available)
+        for module in available.intersection(info):
+            archive = self.items.get(f"{origin}/rawzip/{module}.zip")
+            if archive and "modules" in listing:
+                archive["installation"] = {"root": root, "descriptors": info[module]}
         for module in sorted(set(info) - available):
             for descriptor in info[module]:
                 self.attempt(root + module, self.loose_module, root, origin, module, descriptor)
@@ -429,3 +433,14 @@ class Discovery:
 def discover(read=fetch):
     """Return (original file records, discovery errors), retaining healthy sources on partial failure."""
     return Discovery(read).run()
+
+
+def installed_files(archive, read=fetch):
+    """List the original config and data files for a current module whose ZIP is unavailable."""
+    source = archive["installation"]
+    scanner = Discovery(read)
+    for descriptor in source["descriptors"]:
+        scanner.loose_module(source["root"], archive["origin"], archive["module"], descriptor)
+    if not scanner.items or scanner.errors:
+        raise ValueError("incomplete module installation listing")
+    return scanner.items
