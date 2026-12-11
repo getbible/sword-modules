@@ -12,23 +12,32 @@ from http.client import HTTPException
 import re
 from urllib.parse import quote
 
-from mirror_catalogs import MASTER, SWORD, advertised_digests, component, fetch, parse_listing
+from mirror_catalogs import MASTER, PUB, SWORD, advertised_digests, component, fetch, parse_listing
 
 
 RELEASE_TREES = ('source/', 'frontend/', 'utils/', 'dependencies/', 'iso/')
+SIBLING_TREES = ('jsword/', 'swordweb/')
 ARCHIVE_SUFFIXES = ('.tar.gz', '.tar.bz2', '.tar.xz', '.tgz', '.zip', '.aar', '.jar')
 COMPANION_SUFFIX = re.compile(r'\.(?:md5|sha1|sha256(?:sum)?|sha512|asc|sig)$', re.I)
 VERSION = re.compile(r'(?<![A-Za-z0-9])(?:v)?(\d+(?:\.\d+)+(?:[a-z]\d*)?(?:-r\d+)?)(?=$|[^A-Za-z0-9])', re.I)
 
 
+def _url(directory):
+    return (PUB if directory.startswith(SIBLING_TREES) else SWORD) + quote(directory, safe='/')
+
+
 def _listing(directory, read):
-    url = SWORD + quote(directory, safe='/')
+    url = _url(directory)
     links = parse_listing(url, read(url))
     return links, advertised_digests(links, read)
 
 
 def _version(directory, filename):
     bare = COMPANION_SUFFIX.sub('', filename)
+    if directory.startswith('jsword/'):
+        nightly = re.search(r'-(\d+(?:\.\d+)+-beta-\d{8})-', bare)
+        if nightly:
+            return nightly.group(1)
     if directory == 'iso/':
         media = re.fullmatch(r'sword(\d{8}(?:beta)?)\.iso(?:\.gz)?', bare, re.I)
         if media:
@@ -47,8 +56,10 @@ def _version(directory, filename):
     return None
 
 
-def _package(directory):
+def _package(directory, filename):
     parts = directory.rstrip('/').split('/')
+    if parts[0] == 'jsword':
+        return 'sword-software-bibledesktop' if filename.lower().startswith('bibledesktop-') else 'sword-software-jsword'
     if parts[0] == 'source':
         return 'sword-software-icu-source' if 'icu-sword' in parts else 'sword-software-engine-source'
     if parts[0] == 'iso':
@@ -62,7 +73,7 @@ def _item(directory, link, claim):
     path = directory + filename
     item = {
         'key': 'crosswire-software/' + path,
-        'package': re.sub(r'[^a-z0-9.-]+', '-', _package(directory)),
+        'package': re.sub(r'[^a-z0-9.-]+', '-', _package(directory, filename)),
         'version': _version(directory, filename), 'url': link.url,
         'filename': (component(filename) if directory.startswith('source/')
                      else component(directory.rstrip('/')) + '--' + component(filename)),
@@ -81,7 +92,7 @@ def discover_software(read=fetch):
               'version': None, 'filename': master, 'url': MASTER,
               'kind': 'metadata', 'origin': 'crosswire-software', 'variant': 'installer'}]
     errors = []
-    pending = deque(RELEASE_TREES)
+    pending = deque(RELEASE_TREES + SIBLING_TREES)
     expanded = []
     archived_trees = set()
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -98,7 +109,7 @@ def discover_software(read=fetch):
                 try:
                     links, claims = future.result()
                 except (OSError, HTTPException, ValueError) as exc:
-                    errors.append(f'{SWORD}{directory}: {exc}')
+                    errors.append(f'{_url(directory)}: {exc}')
                     continue
                 for name, link in sorted(links.items()):
                     if link.directory:

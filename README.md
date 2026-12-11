@@ -1,48 +1,41 @@
-# Private CrossWire SWORD backup
+# CrossWire SWORD backup
 
-The monthly backup discovers module repositories and SWORD software on CrossWire's release server, preserves their original files in the private VDM `crosswire` organization, and retains prior versions. The initial GetBible audit below describes the 174 dependencies in use on 9 December 2026. The backup discovers its own scope on every run.
+This Python builder copies CrossWire's SWORD downloads into a Gitea or Forgejo generic package registry. It runs on the first day of each month at 02:27 UTC, on changes to the builder on main, and on demand.
 
-[Backup setup, versioning and recovery](docs/monthly-mirror.md) · [Backup workflow](.github/workflows/backup.yml)
+## Run it
 
-| Inventory | What was checked |
-| --- | --- |
-| [GetBible modules](inventory/getbible-modules.json) | **174** unique production modules. The v2 and v3 builders map the same 117 Bible IDs to the same 117 published abbreviations. The study catalogs add 30 commentaries and 27 dictionaries. All 174 original ZIPs were downloaded and checked. |
-| [CrossWire stable catalog](inventory/crosswire-catalog.json) | **431** distinct IDs. These cover 282 Bible, 42 commentary, 68 lexicon/dictionary and 39 general-book driver records when counted by distinct ID. Each entry includes the exact-case listed archive URL, driver, configuration hash, declared rights and available history. Additional categories such as devotionals and glossaries are preserved. Archive hashes are in the GetBible dependency inventory for the required subset. |
-| [Engine and tools](inventory/engine.json) | SWORD 1.9.0, getBibleSword releases, PHP integration, existing VDM artifacts, hashes, and results of sample extractions. |
-| [Historical QuotingPassages 1.2.1](inventory/quotingpassages-1.2.1.json) | Seven pinned, individually hashed installed files. Their projected text matched the published commentary at all 2,730 verse coordinates. The original release ZIP hash is unknown. |
+Configure these values under **Settings → Secrets and variables → Actions**.
 
-## What the module audit found
+| Name | Where | Value |
+| --- | --- | --- |
+| `VDM_PACKAGES_URL` | Variable | Registry base URL, defaults to `https://get.vastdevelopmentmethod.com` |
+| `VDM_PACKAGES_OWNER` | Variable | Destination organization or user, defaults to `crosswire` |
+| `VDM_PACKAGES_USER` | Variable or secret | Account with package access |
+| `VDM_PACKAGES_TOKEN` | Secret | Account token with package read and write permissions |
 
-The primary archives total 354,506,669 bytes. For every ZIP the audit checked the complete download, SHA-256, ZIP member CRCs, exact descriptor module ID, and presence of module data. GetBible abbreviations remain separate from the case-sensitive SWORD IDs. Per-module records contain the URL that worked, archive format, byte size, hash, upstream version, published version, and license field. The upstream catalog contains the individual configuration paths, hashes and history entries. Those history entries are descriptions. A retrievable older revision requires its files.
+On a fork, set the URL and owner to your own destination and enable Actions. Choose **Actions → Back up CrossWire → Run workflow** on the default branch. Leave **dry_run** off and **cycle** empty. Long runs continue automatically. Rerunning a failed job retries outstanding files. A new run checks the entire collection.
 
-Five translations require the builders' Windows fallback. `Chamorro`, `FreMartin`, `GerLut1545` and `WEB` also have verified CrossWire Attic raw ZIPs, each with identical installed files after converting the Windows layout. `Cro`, published as `croatia`, was recovered from its Windows package. A download-only inventory of the current stable catalog would miss all five. Archive the original Windows bytes before unpacking the inner `data.zip`. Record any install-ready repack as a separate derivative.
+For local use, export the same four environment variables and run `python3 scripts/backup.py` with Python 3.10 or newer. Run `python3 scripts/backup.py --list` for a discovery summary without credentials. Tests run with `python3 -m unittest discover -s tests`.
 
-The study builder approved and built 28 commentaries and 27 dictionaries on its December run. It retained the previous `Barnes` and `DutKant` outputs after text-decoding failures. Both remain dependencies. The publicly served November catalogs and the December build have the same 57 module IDs. The inventory includes the 52 study candidates skipped by that build and their recorded reasons. Current CrossWire `QuotingPassages` is version 2.0, while GetBible's published text is version 1.2.1.
+## What gets backed up
 
-The stable catalog includes two configurations declaring `BulCarigradNT`. The `eusebian.conf` file contains two separate IDs. The directory also lists 36 extra ZIP names with no matching active catalog ID. Both duplicate and unmatched records are preserved for inspection. Third-party SWORD repositories and arbitrary modules supplied by a user to a local extractor are outside the measured GetBible production set.
+The builder reads the [live CrossWire distribution](https://crosswire.org/ftpmirror/pub/) and [installer source list](https://crosswire.org/ftpmirror/pub/sword/masterRepoList.conf) each time. The [released catalog](inventory/crosswire-catalog.json) is a reference snapshot. It does not restrict discovery.
 
-Of the 174 archives, 127 declare public domain, 18 use permission wording specific to CrossWire and five omit `DistributionLicense`. The other entries include GNU, Creative Commons and format-specific terms. Publishing the archive requires permission covering that module and its packaging. Keep the notices and review specific or missing grants before exposing the files through a public registry. [CrossWire's statement on mirroring](https://www.crosswire.org/pipermail/sword-devel/2013-January/038965.html)
+- CrossWire-hosted modules of every type, including released, beta, historical and staged collections. Each module gets a package per source. ZIP variants, descriptors, loose data for missing archives, uncatalogued files and repository indexes are included.
+- SWORD engine sources, patches, utilities, frontends, dependencies, install media, JSword, BibleDesktop and SWORDWeb. Published checksum files and signatures are preserved.
 
-## Run the inventory checks
+A published SHA-256 or unchanged strong HTTP ETag can save a download. Otherwise the builder calculates SHA-256 while streaming the file once. It compares this with the registry's file metadata and uploads only missing or changed content. It keeps the upstream version when available, adds `.repack-<sha256>` when the same version and filename change, and uses `sha256-<digest>` for unversioned files. Previous releases remain in place.
 
-Use Python 3.9 or newer. These commands use the standard library.
+## Recover a file
 
-```sh
-# Compare today's required IDs and aliases with the recorded scope.
-python3 scripts/check_scope.py
+Download **crosswire-catalog** from a backup run and open `backup-catalog.json`. Look up the original URL or module in `records`. Each archived entry gives the package, registry version, filename, size and SHA-256. Download the file from the registry or use its generic package API. With the four variables above and the record's `package`, `registry_version`, `filename` and `sha256` set in the shell, run
 
-# Verify the original ZIPs against the audit baseline. Omit the IDs to check all 174.
-python3 scripts/verify.py KJV Cro MHCC StrongsGreek
-
-# Check an existing directory containing case-sensitive ID.zip files, without network access.
-python3 scripts/verify.py --directory ./restored-archives
-
-# Generate the current stable catalog for comparison with the committed audit.
-python3 scripts/catalog.py --output /tmp/crosswire-catalog.json
+```bash
+curl -fS -u "$VDM_PACKAGES_USER:$VDM_PACKAGES_TOKEN" \
+  "$VDM_PACKAGES_URL/api/packages/$VDM_PACKAGES_OWNER/generic/$package/$registry_version/$filename" \
+  -o "$filename" && printf '%s  %s\n' "$sha256" "$filename" | sha256sum -c -
 ```
 
-## Continuity references
+If the registry rejects a large upload, the same package version contains numbered 64 MiB pieces and a `.parts.json` manifest. Download those files, concatenate the pieces in manifest order and check the whole-file SHA-256. Loose module files have an `install_path` for reconstructing their SWORD directories. Zero-byte files and empty module ZIPs are marked as placeholders with their exact bytes encoded in `empty_base64`.
 
-The [software recovery guide](docs/continuity.md) records the tested engine and tools. The [consumer compatibility study](docs/using-the-mirror.md) describes a possible future change if GetBible ever needs to restore from the backup. The automated job only writes packages to the private VDM owner.
-
-The repository's Apache license covers this project's original code and documentation. Module packages, engine source and release binaries retain their respective terms.
+The workflow reuses the previous catalog to speed up transfers. If it is missing, the builder compares downloads directly with registry checksums. A failed source is reported after the other sources have been processed. Keep a copy of the recovery catalog alongside your regular registry backups.

@@ -23,7 +23,15 @@ class ReleaseDiscoveryTest(unittest.TestCase):
             'dependencies/': index('apple/'), 'dependencies/apple/': index('sword-ios-6bcf3ad1/'),
             'dependencies/apple/sword-ios-6bcf3ad1/': index('SWORD.xcframework.tar.gz', 'SWORD.xcframework.tar.gz.sha256'),
         }
-        items, errors = software.discover_software(lambda url: listings[url.removeprefix(software.SWORD)])
+        listings = {software.SWORD + path: value for path, value in listings.items()}
+        listings.update({
+            software.PUB + 'jsword/': index('release/', 'nightly/'),
+            software.PUB + 'jsword/release/': index('jsword-1.6-src.zip'),
+            software.PUB + 'jsword/nightly/': index('bibledesktop-2.0-beta-20160325-bin.zip'),
+            software.PUB + 'swordweb/': index('win32/'),
+            software.PUB + 'swordweb/win32/': index('swordweb-win32-1.5.10.zip'),
+        })
+        items, errors = software.discover_software(listings.__getitem__)
         self.assertEqual(errors, [])
         entries = {entry['upstream_filename'] if 'upstream_filename' in entry else entry['filename']: entry for entry in items}
         self.assertEqual(entries['sword-1.9.0.tar.gz']['sha256'], '2' * 64)
@@ -38,7 +46,12 @@ class ReleaseDiscoveryTest(unittest.TestCase):
         sdk = entries['SWORD.xcframework.tar.gz']
         self.assertEqual(sdk['checksum_url'], sdk['url'] + '.sha256')
         self.assertEqual(sdk['version'], '6bcf3ad1')
-        self.assertTrue(all(entry['url'].startswith(software.SWORD) for entry in items))
+        self.assertEqual(entries['jsword-1.6-src.zip']['package'], 'sword-software-jsword')
+        desktop = entries['bibledesktop-2.0-beta-20160325-bin.zip']
+        self.assertEqual(desktop['package'], 'sword-software-bibledesktop')
+        self.assertEqual(desktop['version'], '2.0-beta-20160325')
+        self.assertEqual(entries['swordweb-win32-1.5.10.zip']['version'], '1.5.10')
+        self.assertTrue(all(entry['url'].startswith(software.PUB) for entry in items))
         self.assertEqual(len(set(entry['key'] for entry in items)), len(items))
 
     def test_partial_failure_still_discovers_healthy_releases(self):

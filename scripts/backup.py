@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Back up the CrossWire SWORD repositories to the private VDM crosswire owner."""
+"""Back up the CrossWire SWORD repositories to a generic package registry."""
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -15,7 +16,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from mirror_catalogs import discover, package_name
-from mirror_registry import Registry, RegistryError
+from mirror_registry import Registry, RegistryConflict, RegistryError
+from mirror_parts import PART_SIZE, manifest_name, parts_present, put_parts
 from mirror_software import discover_software
 from mirror_transfer import acquire
 
@@ -34,87 +36,82 @@ def version_name(upstream, digest):
     return prefix + "-" + hashlib.sha256(upstream.encode()).hexdigest()[:16]
 
 
-def matches(stored, digest, size):
-    return stored is not None and stored["sha256"] == digest and stored["size"] == size
+def stored(registry, record):
+    args = record["package"], record["registry_version"], record["filename"]
+    if record.get("manifest"):
+        return parts_present(registry, *args, record["sha256"], record["size"])
+    info = registry.file_info(*args)
+    if info is None:
+        return False
+    if (info["sha256"], info["size"]) != (record["sha256"], record["size"]):
+        raise RegistryError("stored file differs from its catalog checksum or size")
+    return True
 
 
-def publish(registry, item, result, upstream):
-    package, filename = item["package"], item["filename"]
-    digest, size = result["sha256"], result["size"]
-    version = version_name(upstream, digest)
-    prior = registry.file_info(package, version, filename)
-    if prior is None:
+def publish(registry, record, path):
+    digest, size = record["sha256"], record["size"]
+    package, filename = record["package"], record["filename"]
+    version = version_name(record["upstream_version"], digest)
+    for revision in (version, version + ".repack-" + digest):
+        record["registry_version"] = revision
+        args = package, revision, filename
         try:
-            registry.put_file(package, version, filename, result["path"], digest, size)
-            return version
-        except RegistryError:
-            # A different archive can claim this version while our upload is in flight.
-            prior = registry.file_info(package, version, filename)
-            if prior is None:
+            if size > PART_SIZE and parts_present(registry, *args, digest, size):
+                record["manifest"] = manifest_name(filename, digest)
+                return "unchanged"
+            uploaded = registry.put_file(*args, path, digest, size)
+            return "archived" if uploaded else "unchanged"
+        except RegistryConflict:
+            if revision != version:
                 raise
-    if matches(prior, digest, size):
-        return version
-    repack = version + ".repack-" + digest
-    registry.put_file(package, repack, filename, result["path"], digest, size)
-    return repack
+        except RegistryError as exc:
+            # Some proxies close a large request before returning a response.
+            if size <= PART_SIZE or exc.status not in (0, 413, 502, 504):
+                raise
+            put_parts(registry, *args, path, digest, size)
+            record["manifest"] = manifest_name(filename, digest)
+            return "archived"
 
 
 def process_item(item, previous, registry):
     old = previous or {}
-    # A change in mapping is a new destination even when the public URL is identical.
-    reusable = old if (old.get("listed_package", old.get("package")), old.get("filename")) == (item["package"], item["filename"]) else None
+    if (old.get("listed_package", old.get("package")), old.get("filename")) != (item["package"], item["filename"]):
+        old = {}
     with tempfile.TemporaryDirectory(prefix="sword-backup-") as temporary:
-        result = acquire(item, reusable, Path(temporary))
-        if result["unchanged"] and old.get("status") == "archived":
-            info = registry.file_info(old["package"], old["registry_version"], old["filename"])
-            if info is None:
-                result = acquire(item, None, Path(temporary))
-            elif not matches(info, old["sha256"], old["size"]):
-                raise RegistryError("stored checksum or size differs from the verified checkpoint")
-        item = dict(item)
-        ids = old.get("module_ids", []) if result["unchanged"] else result.get("module_ids", [])
-        if item["kind"] == "module" and len(ids) == 1 and item.get("module") != ids[0]:
-            item["listed_package"] = item["package"]
-            item["listed_module"] = item.get("module")
-            item["module"] = ids[0]
-            item["package"] = package_name(item["origin"], ids[0])
-        # Read version from the original module descriptor when available. A listing for
-        # the current release can also advertise archives created years earlier.
-        version = result.get("upstream_version") or item.get("version")
-        embedded = (result.get("upstream_version") if item["kind"] == "module" and ids else None)
+        directory = Path(temporary)
+        result = acquire(item, old or None, directory)
         if result["unchanged"]:
-            embedded = old.get("embedded_version")
-            version = embedded or item.get("version")
+            if old.get("placeholder"):
+                return old, "placeholder"
+            if (old.get("embedded_version") or old.get("version") == item.get("version")) and stored(registry, old):
+                return {**old, "validators": result["validators"]}, "unchanged"
+            # The destination file disappeared, or the catalog assigned a new version.
+            result = acquire(item, None, directory)
+
         record = dict(item)
-        for key in ("path", "data"):
-            record.pop(key, None)
-        record.update(sha256=result["sha256"], size=result["size"],
-                      validators=result.get("validators", {}), upstream_version=version)
-        record["embedded_version"] = embedded
-        for field in ("archive_note", "module_ids"):
-            value = old.get(field) if result["unchanged"] else result.get(field)
-            if value:
-                record[field] = value
-        placeholder = old.get("placeholder") if result["unchanged"] else result.get("placeholder")
-        if placeholder:
-            record.update(status="placeholder", placeholder=placeholder)
+        ids = result.get("module_ids", [])
+        if item["kind"] == "module" and len(ids) == 1 and item.get("module") != ids[0]:
+            record.update(listed_package=item["package"], listed_module=item.get("module"),
+                          module=ids[0], package=package_name(item["origin"], ids[0]))
+        embedded = result.get("upstream_version")
+        record.update(sha256=result["sha256"], size=result["size"], validators=result["validators"],
+                      embedded_version=embedded, upstream_version=embedded or item.get("version"))
+        for field in ("archive_note", "module_ids", "placeholder"):
+            if result.get(field):
+                record[field] = result[field]
+        if record.get("placeholder"):
+            # Preserve the actual empty source in the catalog without creating an empty module release.
+            record["status"] = "placeholder"
+            record["empty_base64"] = base64.b64encode(result["path"].read_bytes()).decode("ascii")
             if old.get("status") == "archived":
-                record["last_archive"] = {k: old[k] for k in ("package", "registry_version", "filename", "sha256", "size")}
+                record["last_archive"] = {k: old[k] for k in ("package", "registry_version", "filename",
+                                                              "sha256", "size", "manifest") if k in old}
             elif old.get("last_archive"):
                 record["last_archive"] = old["last_archive"]
             return record, "placeholder"
-        if result["unchanged"] and old.get("upstream_version") == version:
-            record.update(status="archived", registry_version=old["registry_version"])
-            return record, "unchanged"
-        if result["unchanged"]:
-            # Same bytes with a new catalog-only version still need the new package coordinate.
-            result = acquire(item, None, Path(temporary))
-            if (result["sha256"], result["size"]) != (record["sha256"], record["size"]):
-                raise ValueError("upstream changed between version lookup and transfer; retry this item")
-        revision = publish(registry, item, result, version)
-        record.update(status="archived", registry_version=revision)
-        same = old.get("sha256") == result["sha256"] and old.get("registry_version") == revision
-        return record, "unchanged" if same else "archived"
+        status = publish(registry, record, result["path"])
+        record["status"] = "archived"
+        return record, status
 
 
 def inventory():
@@ -138,27 +135,28 @@ def inventory():
     return items, sorted(set(errors))
 
 
-def restore_state(registry, cycle):
-    state = registry.load_latest_state()
-    if state is None:
-        state = {"schema": 1, "records": {}, "last_complete": None}
-    if state.get("schema") != 1 or not isinstance(state.get("records"), dict):
-        raise ValueError("unrecognized backup checkpoint")
-    if state.get("cycle") != cycle:
-        state.update(cycle=cycle, started_at=now(), failures={}, counts={})
-    return state
+def load_catalog(path, cycle):
+    try:
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(catalog, dict) or not isinstance(catalog.get("records"), dict):
+            raise ValueError("invalid catalog")
+    except (OSError, ValueError):
+        catalog = {"records": {}}
+    if catalog.get("cycle") != cycle:
+        catalog.update(cycle=cycle, failures={}, counts={})
+    return catalog
 
 
-def checkpoint(registry, state, status):
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ") + "-" + uuid.uuid4().hex[:8]
-    state.update(status=status, saved_at=now())
-    if status == "complete":
-        state["last_complete"] = stamp
-    registry.save_state(state, stamp)
+def save_catalog(path, catalog):
+    catalog["updated_at"] = now()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(catalog, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
 
 
-def run_backup(registry, items, errors, cycle, workers, deadline):
-    state = restore_state(registry, cycle)
+def run_backup(registry, items, errors, cycle, workers, deadline, path):
+    state = load_catalog(path, cycle)
     records, failures = state["records"], state["failures"]
     totals = Counter(state["counts"])
     state["discovery_errors"] = errors
@@ -170,7 +168,6 @@ def run_backup(registry, items, errors, cycle, workers, deadline):
     todo.sort(key=lambda k: (k in failures, items[k]["origin"] != "crosswire",
                              items[k]["kind"] not in {"catalog", "module", "module-file"}))
     completed = 0
-    since_save = time.monotonic()
     inflight = {}
     pos = 0
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -195,11 +192,10 @@ def run_backup(registry, items, errors, cycle, workers, deadline):
                     records[key] = record
                     totals[status] += 1
                 completed += 1
-            if time.monotonic() - since_save >= 900:
+            if completed % 50 < len(done):
                 state["counts"] = dict(totals)
-                checkpoint(registry, state, "in-progress")
-                since_save = time.monotonic()
-                print(f"Verified {sum(totals.values())} inputs in this cycle", flush=True)
+                save_catalog(path, state)
+                print(f"Processed {completed}/{len(todo)}. New {totals['archived']}. Errors {len(failures)}.", flush=True)
     if not errors:
         state["absent_from_catalogs"] = sorted(records.keys() - items.keys())
         for key in set(failures) - items.keys():
@@ -207,7 +203,10 @@ def run_backup(registry, items, errors, cycle, workers, deadline):
     state["counts"] = dict(totals)
     pending = any(key not in failures for key in todo[pos:])
     status = "in-progress" if pending else "incomplete" if errors or failures else "complete"
-    checkpoint(registry, state, status)
+    state["status"] = status
+    if status == "complete":
+        state["last_complete"] = now()
+    save_catalog(path, state)
     print(f"Backup {status}. Discovered {len(items)}. Archived {totals['archived']}. "
           f"Unchanged {totals['unchanged']}. Empty placeholders {totals['placeholder']}. "
           f"Source errors {len(errors)}. File errors {len(failures)}.", flush=True)
@@ -219,7 +218,9 @@ def run_backup(registry, items, errors, cycle, workers, deadline):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true", help="discover sources without credentials or uploads")
-    parser.add_argument("--workers", type=int, default=3, choices=range(1, 9), metavar="1-8")
+    parser.add_argument("--catalog", type=Path, default=Path("backup-catalog.json"),
+                        help="local transfer catalog for incremental runs and recovery")
+    parser.add_argument("--workers", type=int, default=5, choices=range(1, 9), metavar="1-8")
     parser.add_argument("--time-budget", type=int, default=16200, metavar="SECONDS",
                         help="stop scheduling new downloads after this many seconds")
     args = parser.parse_args()
@@ -228,9 +229,8 @@ def main():
     deadline = time.monotonic() + args.time_budget
     registry = None
     if not args.list:
-        registry = Registry(os.environ.get("VDM_PACKAGES_URL") or "https://get.vastdevelopmentmethod.com",
-                            os.environ.get("VDM_PACKAGES_USER", ""), os.environ.get("VDM_PACKAGES_TOKEN", ""))
-        registry.check_private()
+        registry = Registry(os.getenv("VDM_PACKAGES_URL", ""), os.getenv("VDM_PACKAGES_USER", ""),
+                            os.getenv("VDM_PACKAGES_TOKEN", ""), os.getenv("VDM_PACKAGES_OWNER", ""))
     items, errors = inventory()
     print(json.dumps(dict(sorted(Counter(item["origin"] for item in items.values()).items())), indent=2))
     for error in errors:
@@ -238,8 +238,9 @@ def main():
     if args.list:
         print(f"Discovered {len(items)} inputs. Source errors: {len(errors)}.")
         return int(bool(errors))
-    cycle = os.environ.get("BACKUP_CYCLE") or uuid.uuid4().hex
-    status = run_backup(registry, items, errors, cycle, args.workers, deadline)
+    destination = os.environ["VDM_PACKAGES_URL"].rstrip("/") + "/" + os.environ["VDM_PACKAGES_OWNER"]
+    cycle = (os.environ.get("BACKUP_CYCLE") or uuid.uuid4().hex) + "-" + hashlib.sha256(destination.encode()).hexdigest()[:16]
+    status = run_backup(registry, items, errors, cycle, args.workers, deadline, args.catalog)
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with open(output, "a", encoding="utf-8") as stream:

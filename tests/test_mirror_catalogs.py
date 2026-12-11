@@ -24,6 +24,25 @@ def configs(rows):
 
 
 class CatalogTests(unittest.TestCase):
+    def test_staged_installation_under_stable_raw(self):
+        raw = SWORD + "raw/"
+        stage = raw + "tmp/"
+        inputs = {
+            MASTER: b"[Repos]\n", PUB: listing("sword/"), SWORD: listing("raw/"),
+            raw: listing("tmp/", "mods.d/"), raw + "mods.d/": listing(),
+            stage: listing("mods.d/", "modules/"), stage + "mods.d/": listing("eusebian.conf"),
+            stage + "mods.d/eusebian.conf": b"[Eusebian_vs]\nVersion=1.1\nDataPath=./modules/texts/ztext/eusebian/\n",
+            stage + "modules/": listing("texts/"), stage + "modules/texts/": listing("ztext/"),
+            stage + "modules/texts/ztext/": listing("eusebian/"),
+            stage + "modules/texts/ztext/eusebian/": listing("nt.bzs"),
+        }
+        items, errors = discover(inputs.__getitem__)
+        self.assertEqual(errors, [])
+        payload = next(i for i in items if i["upstream_filename"] == "nt.bzs")
+        self.assertEqual(payload["module"], "Eusebian_vs")
+        self.assertEqual(payload["version"], "1.1")
+        self.assertEqual(payload["origin"], "crosswire-sword-raw-tmp")
+
     def test_shared_datapath_is_kept_for_both_modules(self):
         module_root = SWORD + "historicraw/"
         location = module_root + "modules/texts/source/"
