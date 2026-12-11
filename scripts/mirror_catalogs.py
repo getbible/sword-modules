@@ -26,7 +26,7 @@ def fetch(url):
     """Read only small listing/catalog files. Module payloads go through the transfer worker."""
     for attempt in range(3):
         try:
-            req = Request(url, headers={"User-Agent": "GetBible-SWORD-backup/1"})
+            req = Request(url, headers={"User-Agent": "SWORD-Backup/1"})
             with urlopen(req, timeout=45) as response:
                 data = response.read(METADATA_LIMIT + 1)
             if len(data) > METADATA_LIMIT:

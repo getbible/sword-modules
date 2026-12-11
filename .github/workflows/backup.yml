@@ -63,8 +63,8 @@ jobs:
         id: sync
         if: ${{ !inputs.dry_run }}
         env:
-          VDM_PACKAGES_URL: ${{ vars.VDM_PACKAGES_URL || secrets.VDM_PACKAGES_URL || 'https://get.vastdevelopmentmethod.com' }}
-          VDM_PACKAGES_OWNER: ${{ vars.VDM_PACKAGES_OWNER || secrets.VDM_PACKAGES_OWNER || 'crosswire' }}
+          VDM_PACKAGES_URL: ${{ vars.VDM_PACKAGES_URL || secrets.VDM_PACKAGES_URL }}
+          VDM_PACKAGES_OWNER: ${{ vars.VDM_PACKAGES_OWNER || secrets.VDM_PACKAGES_OWNER }}
           VDM_PACKAGES_USER: ${{ vars.VDM_PACKAGES_USER || secrets.VDM_PACKAGES_USER }}
           VDM_PACKAGES_TOKEN: ${{ secrets.VDM_PACKAGES_TOKEN }}
           BACKUP_CYCLE: ${{ inputs.cycle || github.run_id }}

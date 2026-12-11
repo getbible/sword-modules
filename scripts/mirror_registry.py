@@ -46,7 +46,7 @@ class Registry:
         self._file_auth = "Basic " + base64.b64encode(f"{user}:{token}".encode()).decode("ascii")
 
     def _request(self, method, route, source=None):
-        headers = {"User-Agent": "GetBible-SWORD-Backup/1", "Accept-Encoding": "identity"}
+        headers = {"User-Agent": "SWORD-Backup/1", "Accept-Encoding": "identity"}
         headers["Authorization"] = self._rest_auth if route.startswith("/api/v1/") else self._file_auth
         if source is not None:
             headers["Content-Length"] = str(source.stat().st_size)

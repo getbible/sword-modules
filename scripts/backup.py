@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Back up the CrossWire SWORD repositories to a generic package registry."""
+"""Back up CrossWire SWORD modules."""
 import argparse
 import base64
 import hashlib
@@ -249,8 +249,11 @@ def main():
     deadline = time.monotonic() + args.time_budget
     registry = None
     if not args.list:
-        registry = Registry(os.getenv("VDM_PACKAGES_URL", ""), os.getenv("VDM_PACKAGES_USER", ""),
-                            os.getenv("VDM_PACKAGES_TOKEN", ""), os.getenv("VDM_PACKAGES_OWNER", ""))
+        required = ("VDM_PACKAGES_URL", "VDM_PACKAGES_USER", "VDM_PACKAGES_TOKEN", "VDM_PACKAGES_OWNER")
+        missing = [name for name in required if not os.getenv(name)]
+        if missing:
+            parser.error("Missing environment variables: " + ", ".join(missing))
+        registry = Registry(*(os.environ[name] for name in required))
     items, errors = inventory()
     print(json.dumps(dict(sorted(Counter(item["origin"] for item in items.values()).items())), indent=2))
     for error in errors:
