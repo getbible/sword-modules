@@ -1,4 +1,5 @@
-import copy
+import json
+import tempfile
 import hashlib
 import sys
 import time
@@ -13,13 +14,12 @@ import backup
 class Store:
     def __init__(self):
         self.files = {}
-        self.state = None
+        self.work = tempfile.TemporaryDirectory()
+        self.path = Path(self.work.name) / "catalog.json"
 
-    def load_latest_state(self):
-        return copy.deepcopy(self.state)
-
-    def save_state(self, state, stamp):
-        self.state = copy.deepcopy(state)
+    @property
+    def state(self):
+        return json.loads(self.path.read_text())
 
     def file_info(self, package, version, filename):
         return self.files.get((package, version, filename))
@@ -29,8 +29,10 @@ class Store:
         self.assert_bytes(path, digest, size)
         row = {"sha256": digest, "size": size}
         if key in self.files and self.files[key] != row:
-            raise backup.RegistryError("collision")
+            raise backup.RegistryConflict("collision")
+        new = key not in self.files
         self.files[key] = row
+        return new
 
     @staticmethod
     def assert_bytes(path, digest, size):
@@ -41,6 +43,7 @@ class Store:
 class BackupTests(unittest.TestCase):
     def setUp(self):
         self.store = Store()
+        self.addCleanup(self.store.work.cleanup)
         self.item = {"key":"main/raw/Test.zip", "package":"main-test", "version":"1.2.1",
                      "filename":"Test.zip", "url":"https://example.org/Test.zip",
                      "origin":"main", "kind":"module", "module":"Test"}
@@ -63,7 +66,7 @@ class BackupTests(unittest.TestCase):
 
     def sync(self, cycle, errors=(), items=None):
         selected = {self.item["key"]:self.item} if items is None else items
-        return backup.run_backup(self.store, selected, list(errors), cycle, 2, time.monotonic() + 60)
+        return backup.run_backup(self.store, selected, list(errors), cycle, 2, time.monotonic() + 60, self.store.path)
 
     def test_versions_repack_rollback_and_remote_loss(self):
         with patch.object(backup, "acquire", self.acquire):
@@ -114,10 +117,10 @@ class BackupTests(unittest.TestCase):
         items = {k: {**self.item, "key": k} for k in ("a", "b")}
         # A single worker takes the first item before the deadline, then stops.
         with patch.object(backup, "acquire", self.acquire), patch.object(
-                backup.time, "monotonic", side_effect=[0, 0, 2, 2]):
-            status = backup.run_backup(self.store, items, [], "cycle", 1, 1)
+                backup.time, "monotonic", side_effect=[0, 2, 2]):
+            status = backup.run_backup(self.store, items, [], "cycle", 1, 1, self.store.path)
         self.assertEqual(status, "in-progress")
-        self.assertIsNone(self.store.state["last_complete"])
+        self.assertNotIn("last_complete", self.store.state)
         self.assertEqual(set(self.store.state["records"]), {"a"})
         with patch.object(backup, "acquire", self.acquire):
             self.assertEqual(self.sync("cycle", items=items), "complete")
@@ -143,3 +146,30 @@ class BackupTests(unittest.TestCase):
             self.store.files["main-test", "1.2.1", "Test.zip"]["size"] = 0
             self.assertEqual(self.sync("2"), "incomplete")
             self.assertEqual(self.store.state["last_complete"], last_good)
+
+    def test_missing_catalog_never_duplicates_packages(self):
+        with patch.object(backup, "acquire", self.acquire):
+            self.sync("1")
+            self.store.path.unlink()
+            self.sync("2")
+            self.assertEqual(self.store.state["counts"], {"unchanged": 1})
+            self.assertEqual(len(self.store.files), 1)
+
+    def test_oversized_file_recovery(self):
+        with patch.object(backup, "acquire", self.acquire), patch.object(backup, "PART_SIZE", 4), \
+                patch("mirror_parts.PART_SIZE", 4):
+            upload = self.store.put_file
+
+            def limited(package, version, filename, *args):
+                if filename == "Test.zip":
+                    raise backup.RegistryError("too large", 413)
+                return upload(package, version, filename, *args)
+
+            with patch.object(self.store, "put_file", limited):
+                self.assertEqual(self.sync("1"), "complete")
+                self.assertEqual(self.sync("2"), "complete")
+                self.assertEqual(self.gets, 1)
+                part = next(key for key in self.store.files if key[2].endswith("part00001"))
+                del self.store.files[part]
+                self.assertEqual(self.sync("3"), "complete")
+                self.assertIn(part, self.store.files)

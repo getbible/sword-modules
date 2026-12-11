@@ -324,6 +324,10 @@ class Discovery:
     def repository(self, root, layouts):
         origin = origin_name(root)
         listing = self.attempt(root, self.listing, root, default={})
+        # The stable tree also hosts a separate staged installation (Eusebian).
+        if root == SWORD + "raw/" and "tmp" in listing and listing["tmp"].directory:
+            staged = listing["tmp"].url
+            self.attempt(staged, self.repository, staged, {})
         info = {}
         for name, link in listing.items():
             if not link.directory and not name.lower().endswith(".zip"):
