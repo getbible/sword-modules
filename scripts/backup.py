@@ -12,7 +12,6 @@ import time
 import uuid
 from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
-from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 
@@ -21,10 +20,6 @@ from mirror_registry import Registry, RegistryConflict, RegistryError
 from mirror_parts import PART_SIZE, manifest_name, parts_present, put_parts
 from mirror_software import discover_software
 from mirror_transfer import acquire
-
-
-def now():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def version_name(upstream, digest):
@@ -140,43 +135,18 @@ def load_catalog(path, cycle):
             raise ValueError("invalid catalog")
     except (OSError, ValueError):
         catalog = {"records": {}}
-    # Older catalogs recorded the confirmation time for the run as a whole.
+    # Keep the hashes and HTTP validators when reusing an older catalog.
+    catalog.pop("last_complete", None)
+    catalog.pop("updated_at", None)
     for record in catalog["records"].values():
-        if record.get("status") == "archived" and record.get("checked_cycle") == catalog.get("cycle"):
-            record.setdefault("first_verified_at", catalog.get("updated_at"))
-            record.setdefault("last_verified_at", catalog.get("updated_at"))
-            record.setdefault("backed_up_at", None)
+        for field in ("checked_at", "backed_up_at", "first_verified_at", "last_verified_at", "previous_backups"):
+            record.pop(field, None)
     if catalog.get("cycle") != cycle:
         catalog.update(cycle=cycle, failures={}, counts={})
     return catalog
 
 
-def record_backup(record, previous, status):
-    stamp = now()
-    record["checked_at"] = stamp
-    history = list(previous.get("previous_backups", []))
-    identity = ("package", "registry_version", "filename", "sha256")
-    same = all(previous.get(field) == record.get(field) for field in identity)
-    if previous.get("status") == "archived" and not same:
-        fields = identity + ("size", "manifest", "backed_up_at", "first_verified_at", "last_verified_at")
-        history.append({field: previous[field] for field in fields if field in previous})
-    if record["status"] == "archived":
-        prior = previous if same else {}
-        for index, entry in enumerate(history):
-            if all(entry.get(field) == record.get(field) for field in identity):
-                prior = history.pop(index)
-                break
-        record["backed_up_at"] = stamp if status == "archived" else prior.get("backed_up_at")
-        record["first_verified_at"] = prior.get("first_verified_at") or stamp
-        record["last_verified_at"] = stamp
-    if history:
-        record["previous_backups"] = history
-    else:
-        record.pop("previous_backups", None)
-
-
 def save_catalog(path, catalog):
-    catalog["updated_at"] = now()
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(catalog, sort_keys=True, indent=2) + "\n", encoding="utf-8")
@@ -249,7 +219,6 @@ def run_backup(registry, items, errors, cycle, workers, deadline, path):
                         print(f"Backup failed for {key}: {failures[key]}", file=sys.stderr, flush=True)
                 else:
                     failures.pop(key, None)
-                    record_backup(record, records.get(key, {}), status)
                     record["checked_cycle"] = cycle
                     records[key] = record
                     totals[status] += 1
@@ -265,8 +234,6 @@ def run_backup(registry, items, errors, cycle, workers, deadline, path):
     pending = any(key not in failures for key in todo[pos:])
     status = "in-progress" if pending else "incomplete" if errors or failures else "complete"
     state["status"] = status
-    if status == "complete":
-        state["last_complete"] = now()
     checkpoint()
     print(f"Backup {status}. Discovered {state['discovered']}. Archived {totals['archived']}. "
           f"Unchanged {totals['unchanged']}. Empty placeholders {totals['placeholder']}. "

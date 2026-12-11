@@ -92,9 +92,9 @@ class BackupTests(unittest.TestCase):
     def test_missing_or_placeholder_preserves_recovery(self):
         with patch.object(backup, "acquire", self.acquire):
             self.sync("1")
-            last_good = self.store.state["last_complete"]
+            last_good = self.store.state["records"]
             self.assertEqual(self.sync("2", ["root unavailable"], {}), "incomplete")
-            self.assertEqual(self.store.state["last_complete"], last_good)
+            self.assertEqual(self.store.state["records"], last_good)
             self.body = b""
             self.sync("3")
             self.sync("4")
@@ -121,7 +121,7 @@ class BackupTests(unittest.TestCase):
                 backup.time, "monotonic", side_effect=[0, 2, 2]):
             status = backup.run_backup(self.store, items, [], "cycle", 1, 1, self.store.path)
         self.assertEqual(status, "in-progress")
-        self.assertNotIn("last_complete", self.store.state)
+        self.assertEqual(self.store.state["status"], "in-progress")
         self.assertEqual(set(self.store.state["records"]), {"a"})
         with patch.object(backup, "acquire", self.acquire):
             self.assertEqual(self.sync("cycle", items=items), "complete")
@@ -143,10 +143,10 @@ class BackupTests(unittest.TestCase):
     def test_checksum_conflict_keeps_last_good_snapshot(self):
         with patch.object(backup, "acquire", self.acquire):
             self.sync("1")
-            last_good = self.store.state["last_complete"]
+            last_good = self.store.state["records"]
             self.store.files["main-test", "1.2.1", "Test.zip"]["size"] = 0
             self.assertEqual(self.sync("2"), "incomplete")
-            self.assertEqual(self.store.state["last_complete"], last_good)
+            self.assertEqual(self.store.state["records"], last_good)
 
     def test_missing_catalog_never_duplicates_packages(self):
         with patch.object(backup, "acquire", self.acquire):
@@ -216,40 +216,25 @@ class BackupTests(unittest.TestCase):
             self.assertEqual(self.store.state["unavailable_archives"], {})
             self.assertIn(("main-test", "1.2.1", "Test.zip"), self.store.files)
 
-    def test_backup_times_survive_rechecks_new_versions_and_rollback(self):
-        def run_at(cycle):
-            with patch.object(backup, "now", return_value=f"2026-12-{cycle:02d}T00:00:00+00:00"):
-                self.assertEqual(self.sync(str(cycle)), "complete")
-            return self.store.state["records"][self.item["key"]]
-
-        with patch.object(backup, "acquire", self.acquire):
-            first = run_at(1)
-            second = run_at(2)
-            self.assertEqual(first["backed_up_at"], second["backed_up_at"])
-            self.assertEqual(first["first_verified_at"], second["first_verified_at"])
-            self.assertNotEqual(first["last_verified_at"], second["last_verified_at"])
-            self.actual_version = self.item["version"] = "2.0"
-            self.body = b"updated"
-            new = run_at(3)
-            self.assertEqual(new["previous_backups"][0]["backed_up_at"], first["backed_up_at"])
-            self.assertNotEqual(new["backed_up_at"], first["backed_up_at"])
-            self.actual_version = self.item["version"] = "1.2.1"
-            self.body = b"original bytes"
-            restored = run_at(4)
-            self.assertEqual(restored["backed_up_at"], first["backed_up_at"])
-            self.assertEqual(restored["previous_backups"][0]["registry_version"], "2.0")
-
-    def test_migrate_catalog_without_inventing_old_upload_dates(self):
+    def test_previous_catalog_keeps_checksums_and_validators_without_history(self):
         with patch.object(backup, "acquire", self.acquire):
             self.sync("1")
             saved = self.store.state
-            previous = saved["records"][self.item["key"]]
-            for field in ("backed_up_at", "first_verified_at", "last_verified_at", "checked_at"):
-                previous.pop(field)
-            saved["updated_at"] = "2026-01-01T00:00:00+00:00"
+            stamp = "2026-12-11T12:00:00+00:00"
+            saved.update(last_complete=stamp, updated_at=stamp)
+            row = saved["records"][self.item["key"]]
+            row["validators"] = {"etag": '"abc"', "published_sha256": row["sha256"]}
+            expected = row.copy()
+            row.update(checked_at=stamp, backed_up_at=stamp, first_verified_at=stamp,
+                       last_verified_at=stamp, previous_backups=[{"registry_version": "1.0"}])
             self.store.path.write_text(json.dumps(saved))
-            self.sync("2")
-            current = self.store.state["records"][self.item["key"]]
-            self.assertIsNone(current["backed_up_at"])
-            self.assertEqual(current["first_verified_at"], saved["updated_at"])
-            self.assertNotEqual(current["last_verified_at"], current["first_verified_at"])
+            loaded = backup.load_catalog(self.store.path, "2")
+            self.assertEqual(loaded["records"][self.item["key"]], expected)
+            self.assertNotIn("last_complete", loaded)
+            self.assertNotIn("updated_at", loaded)
+            with patch.object(self.store, "put_file", wraps=self.store.put_file) as upload:
+                self.assertEqual(self.sync("2"), "complete")
+                upload.assert_not_called()
+            self.assertEqual(self.gets, 1)
+            self.assertEqual(self.store.state["counts"], {"unchanged": 1})
+            self.assertNotIn(stamp, self.store.path.read_text())
