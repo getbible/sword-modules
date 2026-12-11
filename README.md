@@ -21,7 +21,7 @@ For local use, export the same four environment variables and run `python3 scrip
 
 The builder reads the [live CrossWire distribution](https://crosswire.org/ftpmirror/pub/) and [installer source list](https://crosswire.org/ftpmirror/pub/sword/masterRepoList.conf) each time. The [released catalog](inventory/crosswire-catalog.json) is a reference snapshot. It does not restrict discovery.
 
-- CrossWire-hosted modules of every type, including released, beta, historical and staged collections. Each module gets a package per source. ZIP variants, descriptors, loose data for missing archives, uncatalogued files and repository indexes are included.
+- CrossWire-hosted modules of every type, including released, beta, historical and staged collections. Each module has one stable package per source. For example, every release of `SloKJV` goes into `crosswire-slokjv`. The listed module ID determines the name. Changes to its text, checksum, embedded description or version cannot rename the package. ZIP variants, descriptors, loose data for missing archives, uncatalogued files and repository indexes are included.
 - SWORD engine sources, patches, utilities, frontends, dependencies, install media, JSword, BibleDesktop and SWORDWeb. Published checksum files and signatures are preserved.
 
 A published SHA-256 or unchanged strong HTTP ETag can save a download. Otherwise the builder calculates SHA-256 while streaming the file once. It compares this with the registry's file metadata and uploads only missing or changed content. It keeps the upstream version when available, adds `.repack-<sha256>` when the same version and filename change, and uses `sha256-<digest>` for unversioned files. Previous releases remain in place.

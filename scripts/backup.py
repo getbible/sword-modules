@@ -15,7 +15,7 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from pathlib import Path
 
-from mirror_catalogs import discover, package_name
+from mirror_catalogs import discover
 from mirror_registry import Registry, RegistryConflict, RegistryError
 from mirror_parts import PART_SIZE, manifest_name, parts_present, put_parts
 from mirror_software import discover_software
@@ -75,7 +75,7 @@ def publish(registry, record, path):
 
 def process_item(item, previous, registry):
     old = previous or {}
-    if (old.get("listed_package", old.get("package")), old.get("filename")) != (item["package"], item["filename"]):
+    if (old.get("package"), old.get("filename")) != (item["package"], item["filename"]):
         old = {}
     with tempfile.TemporaryDirectory(prefix="sword-backup-") as temporary:
         directory = Path(temporary)
@@ -89,10 +89,6 @@ def process_item(item, previous, registry):
             result = acquire(item, None, directory)
 
         record = dict(item)
-        ids = result.get("module_ids", [])
-        if item["kind"] == "module" and len(ids) == 1 and item.get("module") != ids[0]:
-            record.update(listed_package=item["package"], listed_module=item.get("module"),
-                          module=ids[0], package=package_name(item["origin"], ids[0]))
         embedded = result.get("upstream_version")
         record.update(sha256=result["sha256"], size=result["size"], validators=result["validators"],
                       embedded_version=embedded, upstream_version=embedded or item.get("version"))
@@ -164,7 +160,8 @@ def run_backup(registry, items, errors, cycle, workers, deadline, path):
     # Re-runs in the same cycle may repair previously failed items. Leave failures in
     # the queue after untouched work so a persistent upstream error cannot starve it.
     todo = [key for key in sorted(items) if records.get(key, {}).get("checked_cycle") != cycle
-            or records[key].get("url") != items[key]["url"] or records[key].get("version") != items[key].get("version")]
+            or records[key].get("url") != items[key]["url"] or records[key].get("version") != items[key].get("version")
+            or records[key].get("package") != items[key]["package"]]
     todo.sort(key=lambda k: (k in failures, items[k]["origin"] != "crosswire",
                              items[k]["kind"] not in {"catalog", "module", "module-file"}))
     completed = 0

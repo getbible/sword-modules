@@ -127,16 +127,16 @@ class BackupTests(unittest.TestCase):
         self.assertEqual(self.gets, 2)
         self.assertEqual(set(self.store.state["records"]), {"a", "b"})
 
-    def test_archive_identity_controls_package_and_version(self):
+    def test_archive_controls_version_but_cannot_rename_package(self):
         self.actual_module = "Actual"
         self.actual_version = "1.0"
         with patch.object(backup, "acquire", self.acquire):
             self.sync("1")
             self.sync("2")
         row = self.store.state["records"][self.item["key"]]
-        self.assertEqual(row["module"], "Actual")
+        self.assertEqual(row["module_ids"], ["Actual"])
         self.assertEqual(row["registry_version"], "1.0")
-        self.assertEqual(row["listed_module"], "Test")
+        self.assertEqual(row["package"], "main-test")
         self.assertEqual(self.gets, 1)
 
     def test_checksum_conflict_keeps_last_good_snapshot(self):
@@ -173,3 +173,18 @@ class BackupTests(unittest.TestCase):
                 del self.store.files[part]
                 self.assertEqual(self.sync("3"), "complete")
                 self.assertIn(part, self.store.files)
+
+    def test_all_releases_and_changed_text_stay_in_one_package(self):
+        from mirror_catalogs import package_name
+        self.item.update(package=package_name("crosswire", "SloKJV"), module="SloKJV", filename="SloKJV.zip")
+        with patch.object(backup, "acquire", self.acquire):
+            for cycle, version, content, module in [
+                ("a", "24.0", b"one", "SloKJV"), ("b", "25.0", b"two", "SloKJV"),
+                ("c", "25.0", b"three", "SLOKJV"), ("d", "26.0", b"four", "New description"),
+            ]:
+                self.item["version"] = self.actual_version = version
+                self.body, self.actual_module = content, module
+                self.assertEqual(self.sync(cycle), "complete")
+        self.assertEqual({key[0] for key in self.store.files}, {"crosswire-slokjv"})
+        self.assertEqual(len(self.store.files), 4)
+        self.assertEqual(package_name("crosswire", "SLOKJV"), "crosswire-slokjv")
