@@ -43,10 +43,10 @@ jobs:
               '.head_branch == "main" and .conclusion == "success" and .name == "Back up CrossWire"' >/dev/null
             gh run download "$id" -n crosswire-catalog -D "$WORK/$kind"
           done
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=crosswire-catalog&per_page=30" |
-            jq -er --argjson repo "$GITHUB_REPOSITORY_ID" \
-              '[.artifacts[] | select(.expired == false) | .workflow_run |
-                select(.head_branch == "main" and .head_repository_id == $repo)][0].id')
+          runs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=crosswire-catalog&per_page=100" |
+            jq -sr --argjson repo "$GITHUB_REPOSITORY_ID" -f .github/catalog-runs.jq)
+          latest=$(head -n 1 <<< "$runs")
+          echo "Latest trusted recovery catalog from run $latest"
           test "$latest" = "$(jq -r .current_run maintenance/retirement.json)" || test "$latest" = "$GITHUB_RUN_ID"
           if [[ "$GITHUB_RUN_ATTEMPT" != 1 && "$GITHUB_REF" == refs/heads/main ]]; then
             if gh run download "$GITHUB_RUN_ID" -n retirement-checkpoint -D "$WORK/stage"; then
