@@ -22,7 +22,7 @@ When a ZIP is unavailable with HTTP 403, 404 or 410, the existing installed-file
 
 The monthly and manual **Back up CrossWire** workflow uses `VDM_PACKAGES_URL`, `VDM_PACKAGES_OWNER`, `VDM_PACKAGES_USER` and the secret `VDM_PACKAGES_TOKEN`. The account needs package read, upload and individual file deletion access. Use a single writer. The workflow serializes runs and lets an active replacement finish. Pushes to the backup workflow or Python scripts on `main` also start a backup.
 
-Each run saves `backup-catalog.json` in the `crosswire-catalog` artifact for 75 days. Check `status`, `counts`, `failures` and `discovery_errors`. A rejected archive is recorded separately from an empty placeholder. The previous usable file remains in the registry. To inspect one module with jq, run
+Each run saves `backup-catalog.json` in the `crosswire-catalog` artifact for 75 days. The workflow reads the newest unexpired catalog from this repository on main by artifact creation time across all pages. If the latest catalog cannot be downloaded, the job stops to avoid reusing superseded references. Check `status`, `counts`, `failures` and `discovery_errors`. A rejected archive is recorded separately from an empty placeholder. The previous usable file remains in the registry. To inspect one module with jq, run
 
 ```sh
 jq '.publications["nldow/1.0/NldOW.zip"]' backup-catalog.json
