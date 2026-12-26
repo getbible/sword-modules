@@ -15,6 +15,7 @@ import backup
 class Store:
     def __init__(self):
         self.files = {}
+        self.data = {}
         self.work = tempfile.TemporaryDirectory()
         self.path = Path(self.work.name) / "catalog.json"
 
@@ -33,7 +34,19 @@ class Store:
             raise backup.RegistryConflict("collision")
         new = key not in self.files
         self.files[key] = row
+        self.data[key] = path.read_bytes()
         return new
+
+    recover_file = file_info
+
+    def download_file(self, package, version, filename, path, sha256, size):
+        path.write_bytes(self.data[package, version, filename])
+        self.assert_bytes(path, sha256, size)
+
+    def replace_file(self, package, version, filename, path, sha256, size, original, previous):
+        self.assert_bytes(original, previous["sha256"], previous["size"])
+        del self.files[package, version, filename]
+        return self.put_file(package, version, filename, path, sha256, size)
 
     @staticmethod
     def assert_bytes(path, digest, size):
@@ -52,6 +65,11 @@ class BackupTests(unittest.TestCase):
         self.actual_module = "Test"
         self.actual_version = "1.2.1"
         self.gets = 0
+        # This scheduler fixture uses raw bytes. Real ZIPs are covered by test_module_selection.
+        inspect = patch("mirror_selection.inspect_archive", side_effect=lambda item, path: {
+            "content_sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+        inspect.start()
+        self.addCleanup(inspect.stop)
 
     def acquire(self, item, previous, directory):
         digest = hashlib.sha256(self.body).hexdigest()
@@ -62,14 +80,16 @@ class BackupTests(unittest.TestCase):
             path = directory / "file"
             path.write_bytes(self.body)
         return {"unchanged": bool(unchanged), "path":path, "sha256":digest, "size":len(self.body),
-                "validators":{}, "upstream_version":self.actual_version, "module_ids":[self.actual_module],
+                "content_sha256":digest,
+                "validators":{"last_modified":f"Fri, 11 Dec 2026 09:18:{self.gets:02} GMT"},
+                "upstream_version":self.actual_version, "module_ids":[self.actual_module],
                 "placeholder":None if self.body else "empty archive"}
 
     def sync(self, cycle, errors=(), items=None):
         selected = {self.item["key"]:self.item} if items is None else items
         return backup.run_backup(self.store, selected, list(errors), cycle, 2, time.monotonic() + 60, self.store.path)
 
-    def test_versions_repack_rollback_and_remote_loss(self):
+    def test_rebuild_rollback_and_remote_loss_at_canonical_version(self):
         with patch.object(backup, "acquire", self.acquire):
             self.assertEqual(self.sync("1"), "complete")
             self.sync("2")
@@ -77,10 +97,13 @@ class BackupTests(unittest.TestCase):
             self.body = b"upstream rebuilt"
             self.sync("3")
             version = self.store.state["records"][self.item["key"]]["registry_version"]
-            self.assertTrue(version.startswith("1.2.1.repack-"))
+            self.assertEqual(version, "1.2.1")
+            self.assertEqual(self.store.state["counts"], {"replaced": 1})
+            self.assertEqual(self.store.data["main-test", version, "Test.zip"], self.body)
             self.body = b"original bytes"
             self.sync("4")
-            self.assertEqual(len(self.store.files), 2)
+            self.assertEqual(len(self.store.files), 1)
+            self.assertEqual(self.store.data["main-test", version, "Test.zip"], self.body)
             self.store.files.clear()
             self.sync("5")
             self.assertEqual(len(self.store.files), 1)
@@ -115,7 +138,7 @@ class BackupTests(unittest.TestCase):
             self.assertEqual(self.store.state["counts"], {"archived":1})
 
     def test_continuation_resumes_past_verified_items(self):
-        items = {k: {**self.item, "key": k} for k in ("a", "b")}
+        items = {k: {**self.item, "key": k, "package": k} for k in ("a", "b")}
         # A single worker takes the first item before the deadline, then stops.
         with patch.object(backup, "acquire", self.acquire), patch.object(
                 backup.time, "monotonic", side_effect=[0, 2, 2]):
@@ -187,7 +210,7 @@ class BackupTests(unittest.TestCase):
                 self.body, self.actual_module = content, module
                 self.assertEqual(self.sync(cycle), "complete")
         self.assertEqual({key[0] for key in self.store.files}, {"slokjv"})
-        self.assertEqual(len(self.store.files), 4)
+        self.assertEqual(len(self.store.files), 3)
         self.assertEqual(package_name("SLOKJV"), "slokjv")
 
     def test_unavailable_archive_uses_installation_and_retries_zip(self):
