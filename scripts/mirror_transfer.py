@@ -5,6 +5,7 @@ import binascii
 import hashlib
 import re
 import shutil
+import stat
 import tempfile
 import time
 import zipfile
@@ -103,63 +104,105 @@ def _http_digest(headers):
     return _single_digest(values)
 
 
-def _archive_metadata(item, path, size):
-    details = {"upstream_version": None, "module_ids": [], "placeholder": None, "archive_note": None}
+def _members(archive):
+    """Require unambiguous, relative file paths. Never extract an upstream path."""
+    members = {}
+    for entry in archive.infolist():
+        name = entry.orig_filename.replace("\\", "/")
+        path = PurePosixPath(name)
+        kind = stat.S_IFMT(entry.external_attr >> 16)
+        if (path.is_absolute() or ".." in path.parts or "\x00" in name or ":" in name
+                or kind not in (0, stat.S_IFDIR, stat.S_IFREG)):
+            raise ValueError("unsafe ZIP member")
+        if name.endswith("/") and not entry.file_size:
+            continue
+        if not path.parts or name.endswith("/") or kind == stat.S_IFDIR or path in members:
+            raise ValueError("ambiguous ZIP member")
+        members[path] = entry
+    if any(parent in members for path in members for parent in path.parents):
+        raise ValueError("ZIP member is both file and directory")
+    return members
+
+
+def _has_data(descriptor, fields, files):
+    # A DataPath can identify a directory, a file or a basename (e.g. dict.idx).
+    value = fields.get("DataPath", ["modules/"])[-1].replace("\\", "/")
+    data = PurePosixPath(value)
+    if not data.parts or data.parts[0].lower() != "modules" or ".." in data.parts:
+        return False
+    target = (descriptor.parent.parent / data).as_posix().lower()
+    if value.endswith("/") or len(data.parts) == 1:
+        return any(name.startswith(target + "/") for name in files)
+    return any(name == target or name.startswith((target + "/", target + ".")) for name in files)
+
+
+def _fingerprint(archive, work_dir, *, installer=True):
+    """Read every file through EOF for ZIP CRC verification, in stable path order."""
+    members = _members(archive)
+    files = [p.as_posix().lower() for p, e in members.items() if e.file_size]
+    versions = {}
+    nested = None
+    tree = hashlib.sha256(b"sword-zip-v1\0")
+    for path, entry in sorted(members.items(), key=lambda pair: pair[0].as_posix()):
+        # Each record has a type, a NUL-terminated UTF-8 path and a fixed-size digest.
+        name = path.as_posix()
+        inner_zip = installer and name.lower() == "data.zip"
+        tree.update((b"Z" if inner_zip else b"F") + name.encode() + b"\0")
+        with archive.open(entry) as source:
+            if inner_zip:
+                # Keep installer files in the hash, but ignore how its payload ZIP was packed.
+                if nested is not None:
+                    raise ValueError("multiple Windows installer payloads")
+                with tempfile.TemporaryFile(dir=work_dir) as inner:
+                    shutil.copyfileobj(source, inner, CHUNK)
+                    with zipfile.ZipFile(inner) as payload:
+                        digest, nested = _fingerprint(payload, work_dir, installer=False)
+                tree.update(digest)
+            elif path.parent.name.lower() in {"mods.d", "newmods"} and path.suffix.lower() == ".conf":
+                if entry.file_size > 8 * CHUNK:
+                    raise ValueError("SWORD descriptor exceeds 8 MiB")
+                data = source.read()
+                tree.update(hashlib.sha256(data).digest())
+                for module, fields in descriptor_sections(data):
+                    if _has_data(path, fields, files):
+                        versions.setdefault(module, set()).update(fields.get("Version", [None]))
+            else:
+                digest = hashlib.sha256()
+                for block in iter(lambda: source.read(CHUNK), b""):
+                    digest.update(block)
+                tree.update(digest.digest())
+    return tree.digest(), nested if nested is not None else versions
+
+
+def inspect_archive(item, path):
+    """Inspect a downloaded source or stored ZIP without modifying the original bytes."""
+    details = {"upstream_version": None, "module_ids": [], "placeholder": None,
+               "archive_note": None, "content_sha256": None}
     if item["kind"] != "module" or not urlsplit(item["url"]).path.lower().endswith(".zip"):
         return details
-    if size == 0:
+    if not path.stat().st_size:
         details["placeholder"] = "zero-byte module archive"
         return details
     with zipfile.ZipFile(path) as archive:
         if not archive.infolist():
             details["placeholder"] = "empty ZIP archive"
             return details
-        # The legacy Windows installer stores the module in a second ZIP.
-        nested = next((entry for entry in archive.infolist() if entry.filename.lower() == "data.zip"), None)
-        if nested is None:
-            versions, has_data = _zip_sections(archive)
-        else:
-            with tempfile.TemporaryFile(dir=path.parent) as inner, archive.open(nested) as source:
-                shutil.copyfileobj(source, inner, CHUNK)
-                inner.seek(0)
-                with zipfile.ZipFile(inner) as module_zip:
-                    versions, has_data = _zip_sections(module_zip)
+        digest, versions = _fingerprint(archive, path.parent)
     details["module_ids"] = sorted(versions)
-    module = item.get("module")
-    if module in versions:
-        details["upstream_version"] = versions[module]
-    elif len(versions) == 1:
-        details["upstream_version"] = next(iter(versions.values()))
-    if not has_data or module not in versions:
-        details["archive_note"] = "ZIP preserved with missing module data or differing descriptor ID"
+    found = versions.get(item.get("module"))
+    if not found:
+        details["archive_note"] = "ZIP missing matching module descriptor or nonempty module data"
+    elif len(found) != 1:
+        details["archive_note"] = "ZIP has conflicting module versions"
+    else:
+        details["upstream_version"] = next(iter(found))
+        details["content_sha256"] = digest.hex()
     return details
-
-
-def _zip_sections(archive):
-    versions = {}
-    has_data = False
-    for entry in archive.infolist():
-        parts = PurePosixPath(entry.filename.replace("\\", "/").lower()).parts
-        if entry.is_dir() or not parts:
-            continue
-        if "modules" in parts[:-1]:
-            has_data = True
-        if not (len(parts) >= 2 and parts[-2] in {"mods.d", "newmods"} and parts[-1].endswith(".conf")):
-            continue
-        if entry.file_size > 8 * CHUNK:
-            raise ValueError("SWORD descriptor exceeds 8 MiB")
-        for module, fields in descriptor_sections(archive.read(entry)):
-            version = fields.get("Version", [None])[-1]
-            if module not in versions or versions[module] == version:
-                versions[module] = version
-            else:
-                # Duplicate ID with conflicting version declarations has no single version.
-                versions[module] = None
-    return versions, has_data
 
 
 def _reused(previous, validators):
     return {"unchanged": True, "path": None, "sha256": previous["sha256"], "size": previous["size"],
+            "content_sha256": previous.get("content_sha256"),
             "validators": validators, "upstream_version": previous.get("upstream_version"),
             "module_ids": previous.get("module_ids", []), "archive_note": previous.get("archive_note"),
             "placeholder": previous.get("placeholder")}
@@ -230,7 +273,7 @@ def _acquire(item, previous, temp_dir):
         if previous and previous["sha256"] == checksum and previous["size"] == size:
             path.unlink()
             return _reused(previous, validators)
-        details = _archive_metadata(item, path, size)
+        details = inspect_archive(item, path)
         return {"unchanged": False, "path": path, "sha256": checksum, "size": size,
                 "validators": validators, **details}
     except BaseException:
