@@ -1,0 +1,20 @@
+{
+  "original_run": 51939290322,
+  "current_run": 51950722758,
+  "original_sha256": "0e0c3ca85960301784e0f8e561e772dc7c2d61953e3e1344b7e33b937b75c673",
+  "current_sha256": "b19477bf9d281565a34512831fbabd8378c4f2b6c40c5b344bfbaca07abe01b0",
+  "count": 32,
+  "plan_sha256": "b29fae22826a08fc4bd3206e8cd8dd17f771ddda1dde155919bcc68a40129f96",
+  "recovery": {
+    "files": [
+      "repack-rollback-71116d6890046c9d.zip.001",
+      "repack-rollback-71116d6890046c9d.zip.002",
+      "repack-rollback-71116d6890046c9d.zip.003",
+      "repack-rollback-71116d6890046c9d.zip.004"
+    ],
+    "package": "repository",
+    "registry_version": "sha256-33ad420f7b445c6ffb036d63254d53e1474c88df9cce310997594333d2675d9a",
+    "sha256": "71116d6890046c9dab8a5ae6de22075113d68d5c1a28a9265672382cdff375e7",
+    "size": 152720027
+  }
+}
