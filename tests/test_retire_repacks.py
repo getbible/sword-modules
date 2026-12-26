@@ -12,8 +12,9 @@ from urllib.parse import unquote
 from zipfile import ZipFile, ZipInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "maintenance"))
-from retire_repacks import (RegistryError, RetirementRegistry, compare, identity, location,
-                            publish, retire, scope, target, update_catalog)
+from retire_repacks import (RegistryError, RetirementRegistry, compare, digest, identity, location,
+                            prepare, publish, read, retire, scope, target, update_catalog, verify_bundle,
+                            verify_stage)
 
 
 EARLY = "Fri, 11 Dec 2026 09:18:27 GMT"
@@ -219,3 +220,30 @@ class RetirementPlanTests(unittest.TestCase):
         with self.assertRaises(RegistryError):
             publish(self.registry, jobs, selected)
         self.assertFalse(self.registry.writes)
+
+    def test_approval_binds_the_audit_and_checkpoint_before_publication(self):
+        self.pair("Verified")
+        anchor = {"package": "repository", "filename": "metadata--mods.d.tar.gz",
+                  "registry_version": "trusted", **metadata(b"baseline"), "status": "archived"}
+        self.catalog["records"]["crosswire/metadata/mods.d.tar.gz"] = anchor
+        self.registry.files[target(anchor)] = b"baseline"
+        source = self.work / "catalog.json"
+        source.write_text(json.dumps(self.catalog))
+        jobs = scope(self.catalog, self.frozen, 1)
+        stage = self.work / "stage"
+        prepare(self.registry, source, jobs, stage, None)
+        approval = digest(stage / "plan.json")
+        with self.assertRaisesRegex(RegistryError, "unapproved"):
+            prepare(self.registry, source, jobs, stage, "0" * 64)
+        self.assertFalse(self.registry.writes)
+        prepare(self.registry, source, jobs, stage, approval)
+        bundle = read(stage / "recovery.json")
+        self.assertEqual(self.registry.writes, [("PUT", ("repository", "trusted", bundle["files"][0]))])
+        verify_stage(stage, approval, source)
+        verify_bundle(self.registry, bundle)
+        (stage / "backup-catalog.json").write_text("{}")
+        with self.assertRaisesRegex(RegistryError, "checkpoint"):
+            verify_stage(stage, approval, source)
+        self.registry.files["repository", "trusted", bundle["files"][0]] = b"unknown"
+        with self.assertRaisesRegex(RegistryError, "rollback data changed"):
+            verify_bundle(self.registry, bundle)

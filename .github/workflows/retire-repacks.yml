@@ -47,7 +47,11 @@ jobs:
             jq -sr --argjson repo "$GITHUB_REPOSITORY_ID" -f .github/catalog-runs.jq)
           latest=$(head -n 1 <<< "$runs")
           echo "Latest trusted recovery catalog from run $latest"
-          test "$latest" = "$(jq -r .current_run maintenance/retirement.json)" || test "$latest" = "$GITHUB_RUN_ID"
+          if [[ "$latest" == "$GITHUB_RUN_ID" ]]; then
+            echo "persisted=true" >> "$GITHUB_OUTPUT"
+          else
+            test "$latest" = "$(jq -r .current_run maintenance/retirement.json)"
+          fi
           if [[ "$GITHUB_RUN_ATTEMPT" != 1 && "$GITHUB_REF" == refs/heads/main ]]; then
             if gh run download "$GITHUB_RUN_ID" -n retirement-checkpoint -D "$WORK/stage"; then
               echo "resumed=true" >> "$GITHUB_OUTPUT"
@@ -83,13 +87,12 @@ jobs:
         run: python3 -u maintenance/retire_repacks.py publish "$WORK"
 
       - name: Persist the canonical recovery catalog before deleting anything
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.input.outputs.persisted != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: crosswire-catalog
           path: ${{ env.WORK }}/stage/backup-catalog.json
           if-no-files-found: error
-          overwrite: true
           retention-days: 75
 
       - name: Read back the saved catalog
