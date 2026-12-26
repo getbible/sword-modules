@@ -235,8 +235,11 @@ class RetirementPlanTests(unittest.TestCase):
         approval = digest(stage / "plan.json")
         with self.assertRaisesRegex(RegistryError, "unapproved"):
             prepare(self.registry, source, jobs, stage, "0" * 64)
+        with self.assertRaisesRegex(RegistryError, "unexpected recovery receipt"):
+            prepare(self.registry, source, jobs, stage, approval, {"size": 0})
         self.assertFalse(self.registry.writes)
-        prepare(self.registry, source, jobs, stage, approval)
+        receipt = read(stage / "plan.json")["recovery"]
+        prepare(self.registry, source, jobs, stage, approval, receipt)
         bundle = read(stage / "recovery.json")
         self.assertEqual(self.registry.writes, [("PUT", ("repository", "trusted", bundle["files"][0]))])
         verify_stage(stage, approval, source)

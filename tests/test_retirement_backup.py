@@ -95,6 +95,14 @@ class RollbackBundleTests(unittest.TestCase):
         self.assertEqual(self.registry.writes, keys)
         self.assertEqual(self.registry.reads, keys * 2)
 
+    def test_changed_files_after_preview_never_reach_the_registry(self):
+        receipt = retirement_backup.build_bundle(self.anchor, self.catalog, self.files, self.directory / "preview")
+        self.directory.joinpath("original").write_bytes(b"changed")
+        with self.assertRaisesRegex(RegistryError, "differs from the approved plan"):
+            retirement_backup.save_bundle(self.registry, self.anchor, self.catalog, self.files,
+                                          self.directory, expected=receipt)
+        self.assertFalse(self.registry.writes)
+
     def test_requires_matching_existing_anchor_before_writing(self):
         for changes in ({"size": 0}, {"sha256": "e" * 64}, {"registry_version": "absent"}):
             with self.subTest(changes=changes), patch.dict(self.anchor, changes):

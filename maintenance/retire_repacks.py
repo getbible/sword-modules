@@ -17,7 +17,7 @@ from backup import save_catalog
 from mirror_registry import RegistryError
 from mirror_selection import choose, identity, location, reference, target
 from mirror_transfer import inspect_archive
-from retirement_backup import save_bundle
+from retirement_backup import build_bundle, save_bundle
 from retirement_store import RetirementRegistry
 
 
@@ -164,7 +164,8 @@ def audit(registry, catalog_path, jobs, directory, stage):
         tasks = {name: pool.submit(compare, registry, old, legacy, directory / str(i))
                  for i, (name, (old, legacy)) in enumerate(sorted(jobs.items()))}
         changes = {name: task.result() for name, task in tasks.items()}
-    updated = update_catalog(read(catalog_path), changes)
+    catalog = read(catalog_path)
+    updated = update_catalog(catalog, changes)
     files, decisions = {}, {}
     for name, (selected, source, decision, before, candidate) in changes.items():
         files["original/" + name] = before
@@ -173,34 +174,42 @@ def audit(registry, catalog_path, jobs, directory, stage):
         print(f"{name} {decision} {selected['sha256'][:12]}")
         if name == "nldow/1.0/NldOW.zip":
             with ZipFile(before) as first, ZipFile(candidate) as second:
-                changed = [Path(f).name for f in first.namelist() if f in second.namelist()
-                           and first.read(f) != second.read(f)]
+                left, right = ({entry.filename for entry in archive.infolist() if not entry.is_dir()}
+                               for archive in (first, second))
+                changed = [Path(f).name for f in left | right if f not in left or f not in right
+                           or first.read(f) != second.read(f)]
                 print("NldOW members with changed bytes:", sorted(changed))
     print("Decisions:", dict(Counter(decisions.values())))
     save_catalog(stage / "backup-catalog.json", updated)
+    anchor = catalog["records"]["crosswire/metadata/mods.d.tar.gz"]
+    receipt = build_bundle(anchor, catalog_path, files, directory / "preview.zip")
+    print("Recovery receipt:", json.dumps(receipt, sort_keys=True))
     plan = {"source": digest(catalog_path), "result": digest(stage / "backup-catalog.json"),
-            "decisions": decisions}
+            "decisions": decisions, "recovery": receipt}
     save_catalog(stage / "plan.json", plan)
     print("Plan SHA-256:", digest(stage / "plan.json"), flush=True)
     return files
 
 
-def verify_stage(stage, approval, source_path):
+def verify_stage(stage, approval, source_path, receipt=None):
     require(approval and digest(stage / "plan.json") == approval, "unapproved retirement plan")
     plan = read(stage / "plan.json")
     require(plan["source"] == digest(source_path) and plan["result"] == digest(stage / "backup-catalog.json"),
             "checkpoint does not match the audited catalogs")
+    if receipt is not None:
+        require(receipt == plan["recovery"], "unexpected recovery receipt")
     return read(stage / "backup-catalog.json")["publications"]
 
 
-def prepare(registry, source_path, jobs, stage, approval):
+def prepare(registry, source_path, jobs, stage, approval, receipt=None):
     with tempfile.TemporaryDirectory() as temp:
         files = audit(registry, source_path, jobs, Path(temp), stage)
         if not approval:
             return
-        verify_stage(stage, approval, source_path)
+        verify_stage(stage, approval, source_path, receipt)
         anchor = read(source_path)["records"]["crosswire/metadata/mods.d.tar.gz"]
-        bundle = save_bundle(registry, anchor, source_path, files, Path(temp))
+        bundle = save_bundle(registry, anchor, source_path, files, Path(temp),
+                             expected=read(stage / "plan.json")["recovery"])
         save_catalog(stage / "recovery.json", bundle)
         print("Verified private rollback bundle", bundle["sha256"], bundle["size"])
 
@@ -275,16 +284,19 @@ def main():
             "input catalog changed")
     jobs = scope(read(source), read(frozen), config["count"])
     registry = RetirementRegistry(*(os.environ["VDM_PACKAGES_" + field] for field in ("URL", "USER", "TOKEN", "OWNER")))
+    approval = config["plan_sha256"]
     if args.phase == "audit":
         prepare(registry, source, jobs, stage, None)
+        if approval:
+            verify_stage(stage, approval, source, config["recovery"])
         return
-    approval = config["plan_sha256"]
     require(os.getenv("GITHUB_REF") == "refs/heads/main" and approval, "expected reviewed main deployment")
     if args.phase == "prepare":
-        prepare(registry, source, jobs, stage, approval)
+        prepare(registry, source, jobs, stage, approval, config["recovery"])
         return
-    selected = verify_stage(stage, approval, source)
-    verify_bundle(registry, read(stage / "recovery.json"))
+    selected = verify_stage(stage, approval, source, config["recovery"])
+    require(read(stage / "recovery.json") == config["recovery"], "recovery checkpoint changed")
+    verify_bundle(registry, config["recovery"])
     if args.phase == "publish":
         publish(registry, jobs, selected)
     else:
