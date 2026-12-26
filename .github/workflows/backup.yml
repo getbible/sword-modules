@@ -50,15 +50,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=crosswire-catalog&per_page=30" \
-            --jq '.artifacts[] | select(.expired == false) | .workflow_run | [.id,.head_repository_id,.head_branch] | @tsv') || exit 0
+          set -euo pipefail
+          runs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=crosswire-catalog&per_page=100" |
+            jq -sr --argjson repo "$GITHUB_REPOSITORY_ID" -f .github/catalog-runs.jq)
           dest="$RUNNER_TEMP/backup-catalog.json"
-          while read -r id repo branch; do
-            [[ "$repo" == "$GITHUB_REPOSITORY_ID" && "$branch" == "$GITHUB_REF_NAME" ]] || continue
+          while read -r id; do
+            [[ -n "$id" ]] || continue
             folder="$RUNNER_TEMP/previous-$id"
-            gh run download "$id" -n crosswire-catalog -D "$folder" || continue
+            if ! gh run download "$id" -n crosswire-catalog -D "$folder"; then
+              # A stale catalog can point to assets superseded by this run.
+              [[ -f "$dest" ]] && continue
+              exit 1
+            fi
             source="$folder/backup-catalog.json"
-            jq -e '.records | type == "object"' "$source" >/dev/null || continue
+            jq -e '.records | type == "object"' "$source" >/dev/null
             if [[ ! -f "$dest" ]]; then
               cp "$source" "$dest"
               # Old per-source catalogs lost the clean version's metadata after a repack.
