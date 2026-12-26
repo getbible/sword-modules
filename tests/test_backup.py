@@ -261,3 +261,25 @@ class BackupTests(unittest.TestCase):
             self.assertEqual(self.gets, 1)
             self.assertEqual(self.store.state["counts"], {"unchanged": 1})
             self.assertNotIn(stamp, self.store.path.read_text())
+
+    def test_only_explicitly_empty_restricted_zips_are_placeholders_and_retried(self):
+        key = self.item["key"]
+        with patch.object(backup, "acquire", self.acquire):
+            self.assertEqual(self.sync("first"), "complete")
+        self.item["listed_bytes"] = 0
+        with patch.object(backup, "acquire", side_effect=HTTPError(self.item["url"], 403, "Forbidden", {}, None)):
+            self.assertEqual(self.sync("empty"), "complete")
+            row = self.store.state["records"][key]
+            self.assertEqual((row["status"], row["http_status"]), ("placeholder", 403))
+            self.assertNotIn("sha256", row)
+            self.assertNotIn("empty_base64", row)
+            self.assertEqual(row["last_archive"]["registry_version"], "1.2.1")
+            self.item["listed_bytes"] = 42
+            self.assertEqual(self.sync("nonempty"), "incomplete")
+            del self.item["listed_bytes"]
+            self.assertEqual(self.sync("unknown"), "incomplete")
+        with patch.object(backup, "acquire", side_effect=lambda item, previous, directory:
+                          self.acquire(item, None, directory)):
+            self.assertEqual(self.sync("restored"), "complete")
+            self.assertEqual(self.store.state["records"][key]["status"], "archived")
+        self.assertEqual(len(self.store.files), 1)

@@ -69,7 +69,16 @@ def observe(item, previous, directory):
         old = {}
     # A mirror can serve different bytes from the selected file in the registry.
     upstream = {**old, **old.get("source", {})}
-    result = acquire(item, upstream or None, directory)
+    try:
+        result = acquire(item, upstream or None, directory)
+    except HTTPError as exc:
+        # Some withdrawn ZIPs are listed as exactly zero bytes and deny GET.
+        # Record the observation without claiming a download or suppressing retries.
+        if (item["kind"] != "module" or item.get("installation")
+                or item.get("listed_bytes") != 0 or exc.code not in (403, 404, 410)):
+            raise
+        result = {"unchanged": False, "path": None, "placeholder": "listed zero-byte module archive",
+                  "size": 0, "sha256": None, "validators": {}, "http_status": exc.code}
     if result["unchanged"]:
         embedded = old.get("embedded_version")
         if old.get("placeholder") or ".repack-" in old.get("registry_version", ""):
@@ -90,7 +99,10 @@ def observe(item, previous, directory):
         record["archive_note"] = "empty replacement for a nonempty installed module file"
     if record.get("placeholder") or record.get("archive_note"):
         record["status"] = "placeholder" if record.get("placeholder") else "rejected"
-        if record.get("placeholder"):
+        if result.get("http_status"):
+            record["http_status"] = result["http_status"]
+            record.pop("sha256")
+        elif record.get("placeholder"):
             record["empty_base64"] = base64.b64encode(result["path"].read_bytes()).decode("ascii")
         if old.get("status") == "archived":
             record["last_archive"] = {k: old[k] for k in ("package", "registry_version", "filename",

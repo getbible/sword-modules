@@ -60,3 +60,5 @@ python3 -m unittest discover -s tests -v
 ```
 
 To check upstream discovery without writing to the registry, run `python3 scripts/backup.py --list`. The workflow's dry run performs the same discovery check. Neither command simulates replacement.
+
+If CrossWire explicitly lists a ZIP as **zero bytes**, denies access with HTTP 403, 404 or 410, and offers no installation fallback, the catalog records a placeholder and the HTTP status. The backup preserves any last verified archive and checks the source again next cycle. Unknown or positive sizes still require a successful download or a complete installed-file fallback.
