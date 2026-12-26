@@ -22,7 +22,8 @@ on:
 permissions: {}
 concurrency:
   group: crosswire-backup
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  # Let a verified replacement finish before starting the next writer.
+  cancel-in-progress: false
 
 jobs:
   backup:
@@ -51,11 +52,20 @@ jobs:
         run: |
           runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=crosswire-catalog&per_page=30" \
             --jq '.artifacts[] | select(.expired == false) | .workflow_run | [.id,.head_repository_id,.head_branch] | @tsv') || exit 0
+          dest="$RUNNER_TEMP/backup-catalog.json"
           while read -r id repo branch; do
-            if [[ "$repo" == "$GITHUB_REPOSITORY_ID" && "$branch" == "$GITHUB_REF_NAME" ]]; then
-              if gh run download "$id" -n crosswire-catalog -D "$RUNNER_TEMP/previous"; then
-                cp "$RUNNER_TEMP/previous/backup-catalog.json" "$RUNNER_TEMP/backup-catalog.json" && break
-              fi
+            [[ "$repo" == "$GITHUB_REPOSITORY_ID" && "$branch" == "$GITHUB_REF_NAME" ]] || continue
+            folder="$RUNNER_TEMP/previous-$id"
+            gh run download "$id" -n crosswire-catalog -D "$folder" || continue
+            source="$folder/backup-catalog.json"
+            jq -e '.records | type == "object"' "$source" >/dev/null || continue
+            if [[ ! -f "$dest" ]]; then
+              cp "$source" "$dest"
+              # Old per-source catalogs lost the clean version's metadata after a repack.
+              if jq -e 'has("publications")' "$dest" >/dev/null; then break; fi
+            elif jq -e '.status == "complete"' "$source" >/dev/null; then
+              cp "$source" "$RUNNER_TEMP/baseline.json"
+              break
             fi
           done <<< "$runs"
 
@@ -68,7 +78,12 @@ jobs:
           VDM_PACKAGES_USER: ${{ vars.VDM_PACKAGES_USER || secrets.VDM_PACKAGES_USER }}
           VDM_PACKAGES_TOKEN: ${{ secrets.VDM_PACKAGES_TOKEN }}
           BACKUP_CYCLE: ${{ inputs.cycle || github.run_id }}
-        run: python3 -u scripts/backup.py --catalog "$RUNNER_TEMP/backup-catalog.json"
+        run: |
+          args=(--catalog "$RUNNER_TEMP/backup-catalog.json")
+          if [[ -f "$RUNNER_TEMP/baseline.json" ]]; then
+            args+=(--baseline "$RUNNER_TEMP/baseline.json")
+          fi
+          python3 -u scripts/backup.py "${args[@]}"
 
       - name: Save recovery catalog
         if: always() && steps.sync.outputs.catalog_written == 'true'
