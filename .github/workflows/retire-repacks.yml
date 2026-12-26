@@ -1,0 +1,117 @@
+name: Retire the December module repacks
+
+# A one-time change to this catalog lock runs a read-only audit on the review
+# branch. Only the reviewed plan on main can stage, publish and retire files.
+on:
+  push:
+    branches: [fix/retire-legacy-repacks, main]
+    paths: [maintenance/retirement.json]
+
+permissions: {}
+concurrency:
+  group: crosswire-backup
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: github.repository == 'getbible/sword-modules'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      WORK: ${{ runner.temp }}/retirement
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify fixtures before connecting to the registry
+        run: python3 -m unittest discover -s tests
+
+      - name: Check the backup runs and recover any previous checkpoint
+        id: input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$WORK"
+          for kind in original current; do
+            id=$(jq -er ".${kind}_run" maintenance/retirement.json)
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" | jq -e \
+              '.head_branch == "main" and .conclusion == "success" and .name == "Back up CrossWire"' >/dev/null
+            gh run download "$id" -n crosswire-catalog -D "$WORK/$kind"
+          done
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=crosswire-catalog&per_page=30" |
+            jq -er --argjson repo "$GITHUB_REPOSITORY_ID" \
+              '[.artifacts[] | select(.expired == false) | .workflow_run |
+                select(.head_branch == "main" and .head_repository_id == $repo)][0].id')
+          test "$latest" = "$(jq -r .current_run maintenance/retirement.json)" || test "$latest" = "$GITHUB_RUN_ID"
+          if [[ "$GITHUB_RUN_ATTEMPT" != 1 && "$GITHUB_REF" == refs/heads/main ]]; then
+            if gh run download "$GITHUB_RUN_ID" -n retirement-checkpoint -D "$WORK/stage"; then
+              echo "resumed=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Audit all archive pairs without publishing
+        if: github.ref != 'refs/heads/main'
+        env: &registry
+          VDM_PACKAGES_URL: ${{ vars.VDM_PACKAGES_URL || secrets.VDM_PACKAGES_URL }}
+          VDM_PACKAGES_OWNER: ${{ vars.VDM_PACKAGES_OWNER || secrets.VDM_PACKAGES_OWNER }}
+          VDM_PACKAGES_USER: ${{ vars.VDM_PACKAGES_USER || secrets.VDM_PACKAGES_USER }}
+          VDM_PACKAGES_TOKEN: ${{ secrets.VDM_PACKAGES_TOKEN }}
+        run: python3 -u maintenance/retire_repacks.py audit "$WORK"
+
+      - name: Recheck approved plan and verify private rollback bundle
+        if: github.ref == 'refs/heads/main' && steps.input.outputs.resumed != 'true'
+        env: *registry
+        run: python3 -u maintenance/retire_repacks.py prepare "$WORK"
+
+      - name: Checkpoint recovery metadata only
+        if: github.ref == 'refs/heads/main' && steps.input.outputs.resumed != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: retirement-checkpoint
+          path: ${{ env.WORK }}/stage/*.json
+          if-no-files-found: error
+          retention-days: 75
+
+      - name: Publish verified corrections at their original URLs
+        if: github.ref == 'refs/heads/main'
+        env: *registry
+        run: python3 -u maintenance/retire_repacks.py publish "$WORK"
+
+      - name: Persist the canonical recovery catalog before deleting anything
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crosswire-catalog
+          path: ${{ env.WORK }}/stage/backup-catalog.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 75
+
+      - name: Read back the saved catalog
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" -n crosswire-catalog -D "$WORK/persisted"
+
+      - name: Verify every selected ZIP, retire matched legacy files and check inventory
+        if: github.ref == 'refs/heads/main'
+        env: *registry
+        run: python3 -u maintenance/retire_repacks.py retire "$WORK"
+
+  verify:
+    if: github.ref == 'refs/heads/main'
+    needs: migrate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Verify normal incremental backup after retirement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run backup.yml --repo "$GITHUB_REPOSITORY" --ref main
